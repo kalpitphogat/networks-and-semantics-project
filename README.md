@@ -78,7 +78,7 @@ has long-range links, and what a meaning-guided navigator lacks is complete shor
 
 To test Kleinberg's prediction where it applies, we rebuilt his model in meaning-space: each article linked to its
 m nearest semantic neighbours, plus one long-range link with P ∝ rank^-α. There the interior optimum appears,
-near α = 1, the value the rank-based theory predicts.
+around α = 1, the value the rank-based theory predicts: the best α is 1.25 with m = 2 local links and 0.75 with m = 4 or 6. With m = 2, delivery takes 194 clicks on local links alone, 99 with a uniformly random long link (α = 0), 67 at α = 1.25 and 96 at α = 3.
 
 ![Semantic lattice](results/figures/07_semantic_lattice.png)
 

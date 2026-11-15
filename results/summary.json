@@ -21,8 +21,8 @@
    "label": "mean clicks of people (completed games) against greedy-text, on the pairs people played"
   },
   {
-   "value": "α ≈ 1",
-   "label": "best long-range exponent in our semantic lattice: an interior optimum, as Kleinberg's model predicts"
+   "value": "α = 0.75 to 1.25",
+   "label": "best long-range exponent in our semantic lattice: an interior optimum around the α = 1 that the rank-based theory predicts"
   },
   {
    "value": "17%",
@@ -57,7 +57,7 @@
   {
    "file": "05_overlay_clicks.png",
    "title": "Overlay on top of Wikipedia: path length",
-   "caption": "Greedy-text routing with k extra long-range links per article, P ∝ d^-α, against the organic network alone (dashed). Left: distance = semantic rank. Right: distance = clicks."
+   "caption": "Greedy-text routing with k extra links per article, P ∝ d^-α, against the organic network alone (dashed). Left: distance = semantic rank. Right: distance = clicks. Random long-range links (α = 0) do not help; links to near neighbours in meaning (large α, left) do."
   },
   {
    "file": "06_overlay_success.png",
@@ -67,7 +67,7 @@
   {
    "file": "07_semantic_lattice.png",
    "title": "Our control: Kleinberg's model rebuilt in meaning-space",
-   "caption": "Local links = four nearest semantic neighbours; one long-range link per article with P ∝ rank^-α. An interior α is best: neither uniformly random links nor purely local ones."
+   "caption": "Local links = the m nearest semantic neighbours; one long-range link per article with P ∝ rank^-α. Delivery is fastest near α = 1, the value the rank-based theory predicts: neither uniformly random links nor purely local ones."
   },
   {
    "file": "08_hubs.png",
@@ -157,7 +157,11 @@
    "alpha": 3.0,
    "mean_clicks": 6.022971384756553
   },
-  "semantic_lattice_best_alpha": 1.0,
+  "semantic_lattice_best_alpha_by_m": {
+   "2": 1.25,
+   "4": 0.75,
+   "6": 0.75
+  },
   "human_completion_rate": 0.6738022693843244,
   "kleinberg_best_alpha_by_n": {
    "101": 1.25,

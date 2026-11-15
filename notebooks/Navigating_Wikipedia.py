@@ -824,7 +824,7 @@ SUMMARY["headline"] = [
     {"value": f"{table_rand.loc['Random walk', 'success_rate'] * 100:.1f}%", "label": "of random pairs reached by a random walk within 100 clicks"},
     {"value": f"{table_rand.loc['Greedy: text', 'success_rate'] * 100:.1f}%", "label": f"reached by greedy routing on text similarity, in {table_rand.loc['Greedy: text', 'mean_clicks']:.2f} clicks on average"},
     {"value": f"{hrow.mean_clicks:.2f} vs {table_h.loc['Greedy: text', 'mean_clicks']:.2f}", "label": "mean clicks of people (completed games) against greedy-text, on the pairs people played"},
-    {"value": f"α ≈ {a_best:g}", "label": "best long-range exponent in our semantic lattice: an interior optimum where the rank-based theory predicts α = 1"},
+    {"value": f"α = {min(sl_best.values()):g} to {max(sl_best.values()):g}", "label": "best long-range exponent in our semantic lattice: an interior optimum around the α = 1 that the rank-based theory predicts"},
     {"value": f"{h1.human_share * 100:.0f}%", "label": f"of completed human games pass through {h1.article}, the busiest hub"},
     {"value": f"{overall * 100:.0f}%", "label": "of human games were completed; the rest were abandoned and are analysed separately"},
 ]
