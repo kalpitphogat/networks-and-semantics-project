@@ -254,14 +254,14 @@ def overlay_sweep(ctx: Context, base_adj=None, closeness=None, modes=("rank", "h
     return pd.DataFrame(rows)
 
 
-def semantic_lattice_sweep(ctx: Context, m: int = 4, alphas=None, n_pairs: int = 1000, seeds=(0, 1, 2),
+def semantic_lattice_sweep(ctx: Context, m: int = 4, alphas=None, n_pairs: int = 2000, seeds=tuple(range(8)),
                            budget: int = 300) -> pd.DataFrame:
     """Our own control experiment: Kleinberg's model transplanted into semantic
     space. Local links = each article's m nearest semantic neighbours (no
     Wikipedia links at all); one long-range link per article with
     P ~ rank^-alpha. Does an optimal alpha appear, as the theory predicts?"""
     if alphas is None:
-        alphas = (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0)
+        alphas = (0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0)
     local = navigators.knn_graph(ctx.order, m)
     rng = np.random.default_rng(11)
     pairs = np.array([rng.choice(ctx.ws.n, size=2, replace=False) for _ in range(n_pairs)])

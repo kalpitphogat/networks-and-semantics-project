@@ -168,8 +168,12 @@ md(f"""
   ({', '.join(f'{a:.2f}' for a in best['best alpha'])} for n = {', '.join(f'{n:,}' for n in best.index)}).
   α = 2 is the optimum in the limit, not at any size we can simulate: at α slightly below 2 the long links are
   longer, which pays off while log n is still small.
-* The right-hand panel shows the measured growth exponents β (from n ≥ 1,001) against Kleinberg's bound. They
-  track its V shape: close to 0 near α = 2 and rising on both sides. This is the result we reproduce.
+* The right-hand panel shows the measured growth exponents β (steps ∝ n^β, fitted for n ≥ 1,001) against Kleinberg's
+  lower bound. The measured values lie on or above the bound everywhere, as a lower bound requires. They meet it at
+  α = 0 ({kl_exp[0]['fitted_exponent']:.2f} against 2/3), fall to their minimum at α = 2
+  ({min(e['fitted_exponent'] for e in kl_exp):.2f}; a log² n curve looks like a small power over this range of n) and rise
+  to almost 1 for α ≥ 3, where the long links are so short that routing is a walk along the grid. This V shape with
+  its tip at α = 2 is the result we reproduce.
 """)
 figure("01_kleinberg", "Warm-up: Kleinberg's lattice",
        "Greedy routing with one long-range link per node, P ∝ d^-α. Delivery is fastest near α = 2, and the best α "
@@ -323,11 +327,12 @@ md(f"""
 * **The ensemble** of the three reaches {T.loc['Greedy: ensemble', 'success_rate'] * 100:.1f}% in
   {T.loc['Greedy: ensemble', 'mean_clicks']:.2f} clicks, and **text + hubs**, which uses no link-graph training at all,
   {T.loc['Greedy: text + hubs', 'success_rate'] * 100:.1f}% in {T.loc['Greedy: text + hubs', 'mean_clicks']:.2f} clicks.
-* **Getting near is easy; the last click is hard.** The median greedy-text route takes {T.loc['Greedy: text', 'median_clicks']:.0f} clicks
-  but the mean is {T.loc['Greedy: text', 'mean_clicks']:.2f} and one route in ten needs more than {T.loc['Greedy: text', 'p90_clicks']:.0f}.
-  On the routes that take more than 10 clicks, {orbit * 100:.0f}% of all pages visited are within two clicks of the target:
-  the navigator reaches the target's neighbourhood quickly and then circles, looking for one of the few articles that
-  actually link to it.
+* **A long tail of slow routes, and the hard part is getting near.** The median greedy-text route takes
+  {T.loc['Greedy: text', 'median_clicks']:.0f} clicks but the mean is {T.loc['Greedy: text', 'mean_clicks']:.2f}, and one route in ten needs
+  more than {T.loc['Greedy: text', 'p90_clicks']:.0f}. On the routes that take more than 10 clicks, only {orbit * 100:.0f}% of the pages visited
+  are within two clicks of the target. The navigator is not circling the target. It is wandering among articles that
+  look related but are no nearer in clicks. Section 9 shows why: beyond two clicks, text similarity carries almost no
+  information about click distance.
 """)
 figure("02_navigators_random_pairs", "Path length on 3,000 random pairs",
        "Share of pairs solved within 100 clicks, and mean clicks of the successful routes. The dashed line is the "
@@ -370,18 +375,21 @@ hrow = H.loc["Humans (completed games, median per pair)"]
 md(f"""
 **What we see (against people).**
 
-* On the pairs people completed, people need **{hrow.mean_clicks:.2f} clicks** on average (median {hrow.median_clicks:.0f});
+* On the pairs people completed, people need **{hrow.mean_clicks:.2f} clicks** on average (median {hrow.median_clicks:g});
   the shortest path is {H.loc['Shortest path (needs the whole graph)', 'mean_clicks']:.2f}. So people use about
   {(hrow.mean_stretch - 1) * 100:.0f}% more clicks than necessary.
 * **Greedy on text needs {H.loc['Greedy: text', 'mean_clicks']:.2f} clicks** and reaches the target for
   {H.loc['Greedy: text', 'success_rate'] * 100:.1f}% of these pairs. It beats the median person on {machine_wins * 100:.0f}% of
-  pairs and ties on {ties * 100:.0f}%.
-* For {hrow.optimal_share * 100:.0f}% of pairs at least one person found a shortest path. People are individually
-  noisy, but collectively they find the optimum most of the time.
+  pairs, ties on {ties * 100:.0f}% and loses on {(1 - machine_wins - ties) * 100:.0f}%. So greedy-text is roughly level with a typical
+  player on a typical pair, and worse on average because of its long tail of slow routes.
+* Adding the hub bonus closes most of the gap ({H.loc['Greedy: text + hubs', 'mean_clicks']:.2f} clicks). The node2vec navigator
+  ({H.loc['Greedy: links (node2vec)', 'mean_clicks']:.2f}) is the only one that beats people on average, and it has seen the whole graph.
+* For {hrow.optimal_share * 100:.0f}% of pairs the best human game was a shortest path (most pairs were played only once or twice);
+  for greedy-text the share is {H.loc['Greedy: text', 'optimal_share'] * 100:.0f}%.
 * **Are the same pairs hard for people and for the machine?** Over the {len(popular):,} pairs with at least five completed
-  games, the rank correlation between the human median and the greedy-text clicks is ρ = {rho:.2f}; between the human
-  median and the true shortest path it is ρ = {rho_sp:.2f}. People and the navigator are slowed down by partly the
-  same pairs, beyond what the shortest path alone explains.
+  games, the rank correlation between the human median and the greedy-text clicks is ρ = {rho:.2f}. That is as strong as
+  the correlation between the human median and the true shortest path (ρ = {rho_sp:.2f}): how long the navigator takes
+  predicts how long people take about as well as the real distance does.
 
 **Caution.** This is not a like-for-like contest. A player reads the article and uses knowledge of the world; our
 text navigator reads a 384-number summary of each linked article, which it could not obtain in a real browser without
@@ -433,41 +441,49 @@ display(ov_mean.loc["hops"].unstack("k")[["mean_clicks", "success_rate"]])
 # %%
 best_ov = ov_mean.mean_clicks.idxmin()
 best_row = ov_mean.loc[best_ov]
-k1 = ov_mean.xs(1, level="k")
-uni8 = ov_mean.loc[("rank", 8, 0.0)]
+rk, hp_ = ov_mean.loc["rank"], ov_mean.loc["hops"]
+a_hi = float(ov.alpha.max())
 md(f"""
-**What we see (overlay on top of Wikipedia).**
+**What we see (overlay on top of Wikipedia).** Without an overlay greedy-text needs **{ov_base.mean_clicks:.2f} clicks**
+({ov_base.success_rate * 100:.1f}% success) on these pairs.
 
-* Without an overlay greedy-text needs **{ov_base.mean_clicks:.2f} clicks** ({ov_base.success_rate * 100:.1f}% success). The best
-  overlay we tried ({best_ov[0]} mode, k = {best_ov[1]}, α = {best_ov[2]}) brings this to **{best_row.mean_clicks:.2f} clicks**
-  ({best_row.success_rate * 100:.1f}% success). With one extra link per article the effect is at most
-  {abs(k1.mean_clicks.min() - ov_base.mean_clicks):.2f} clicks.
-* **The gain is small because Wikipedia is already navigable.** The median article has {np.median(ctx.out_degree):.0f}
-  organic links, and they already include hubs that act as long-range links. A few more barely change what greedy
-  can see.
-* **More overlay links help more, and the best α depends on how "distance" is defined.** A uniformly random overlay (α = 0) is the
-  least useful: with k = 8 it changes the path length by {uni8.mean_clicks - ov_base.mean_clicks:+.2f} clicks and is used
-  on only {uni8.routes_using_overlay * 100:.0f}% of routes, because a random article is almost never closer to the target than the
-  best organic link.
-* When an overlay link is used it is used **early**: its mean position along the route is
-  {ov_mean.overlay_hop_position.mean():.2f} (0 = first click, 1 = last). The overlay makes the jump towards the target's region
-  and organic links finish the route, as the brief's figure suggests.
+* **A uniformly random overlay (α = 0) does nothing.** Even with k = 8 extra links per article the path length is
+  {rk.loc[(8, 0.0), 'mean_clicks']:.2f} clicks. Greedy does use the random links (on {rk.loc[(8, 0.0), 'routes_using_overlay'] * 100:.0f}% of routes), but they
+  do not shorten the route.
+* **An overlay by click distance does little**, at any α: between {hp_.mean_clicks.min():.2f} and {hp_.mean_clicks.max():.2f} clicks
+  over all settings. Only k = 8 with a large α moves visibly below the baseline, and by about half a click.
+* **An overlay by semantic rank helps, and helps more the larger α is.** With k = 8 the path length falls from
+  {rk.loc[(8, 0.0), 'mean_clicks']:.2f} clicks at α = 0 to {rk.loc[(8, 1.0), 'mean_clicks']:.2f} at α = 1 and {rk.loc[(8, a_hi), 'mean_clicks']:.2f} at α = {a_hi:g},
+  and the success rate rises from {rk.loc[(8, 0.0), 'success_rate'] * 100:.1f}% to {rk.loc[(8, a_hi), 'success_rate'] * 100:.1f}%. With a single extra link per article
+  the best gain is {ov_base.mean_clicks - rk.xs(1, level='k').mean_clicks.min():.2f} clicks.
+* **So there is no interior optimum in α, and the reason is instructive.** A large α in rank mode means "link each article
+  to its nearest neighbours in meaning that it does not already link to". Those are not long-range links at all. What
+  a meaning-guided navigator lacks on Wikipedia is not long-range links (Wikipedia has plenty: section 9) but *complete
+  short-range ones*: two articles on nearly the same subject often do not link to each other, and then similarity
+  leads the navigator to the right neighbourhood without a way to step across it.
+* **Where on the route is the overlay used?** Random overlay links are used early (mean position
+  {rk.loc[(8, 0.0), 'overlay_hop_position']:.2f}, where 0 is the first click and 1 the last): a jump towards the target's region, with organic
+  links finishing the route, as in the brief's figure. The short-range links of large α are used in the second half
+  ({rk.loc[(8, a_hi), 'overlay_hop_position']:.2f}): they finish the route.
 
-There is no sharp optimum in α here. Kleinberg's prediction concerns a network whose *only* long-range links are the
-overlay. Wikipedia violates that, so we built the clean version of the experiment next.
+Kleinberg's model has two ingredients: a complete set of local links, and long-range links with the right
+distribution. On Wikipedia the long-range ingredient is already there and the local one is incomplete, so adding
+long-range links cannot show his effect. Next we build the network where it can.
 """)
 figure("05_overlay_clicks", "Overlay on top of Wikipedia: path length",
-       "Greedy-text routing with k extra long-range links per article, P ∝ d^-α, against the organic network alone "
-       "(dashed). Left: distance = semantic rank. Right: distance = clicks.")
+       "Greedy-text routing with k extra links per article, P ∝ d^-α, against the organic network alone (dashed). "
+       "Left: distance = semantic rank. Right: distance = clicks. Random long-range links (α = 0) do not help; "
+       "links to near neighbours in meaning (large α, left) do.")
 figure("06_overlay_success", "Overlay on top of Wikipedia: success rate", "Same experiment, share of pairs reached within 100 clicks.")
 
 # %% [markdown]
 # ### 6b. Our own control: Kleinberg's model rebuilt in meaning-space
 #
 # To test the prediction where it applies, we throw away Wikipedia's links and build the semantic analogue of the
-# lattice: every article is linked (both ways) to its four nearest neighbours in text-embedding space (purely
-# *local* links), and gets **one** long-range link with P ∝ rank^-α. Greedy routing uses text similarity, with a
-# budget of 300 clicks.
+# lattice. Every article is linked (both ways) to its m nearest neighbours in text-embedding space: a complete set
+# of purely *local* links. Then every article gets **one** long-range link with P ∝ rank^-α. Greedy routing uses
+# text similarity, with a budget of 300 clicks; a failure counts as 300. We repeat this for m = 2, 4 and 6, with
+# 8 random overlays per setting and 2,000 random pairs.
 
 # %%
 sl_path = RESULTS / "semantic_lattice.csv"
@@ -475,36 +491,50 @@ if sl_path.exists():
     sl = pd.read_csv(sl_path)
 else:
     t0 = time.time()
-    sl = analysis.semantic_lattice_sweep(ctx)
+    parts = []
+    for m in (2, 4, 6):
+        part = analysis.semantic_lattice_sweep(ctx, m=m)
+        part.insert(0, "m", m)
+        parts.append(part)
+    sl = pd.concat(parts, ignore_index=True)
     sl.to_csv(sl_path, index=False)
     print(f"{time.time() - t0:.0f}s")
 plots.semantic_lattice(sl, save="07_semantic_lattice")
 plt.show()
-sl_mean = sl[sl.k == 1].groupby("alpha")[["success_rate", "mean_clicks", "mean_clicks_all", "overlay_hop_share"]].mean()
-sl_base = sl[sl.k == 0].iloc[0]
-display(sl_mean.T)
-print(f"local links only: success {sl_base.success_rate:.3f}, mean clicks counting failures as 300: {sl_base.mean_clicks_all:.1f}")
+sl_one = sl[sl.k == 1]
+sl_mean = sl_one.groupby(["m", "alpha"]).mean_clicks_all.agg(["mean", "sem"])
+sl_base = sl[sl.k == 0].set_index("m")
+sl_table = sl_mean["mean"].unstack("m")
+sl_table.loc["local links only"] = sl_base.mean_clicks_all
+display(sl_table)
+display(sl_one.groupby(["m", "alpha"]).success_rate.mean().unstack("m"))
 
 # %%
-a_best = float(sl_mean.mean_clicks_all.idxmin())
+sl_best = {int(m): float(sl_mean.loc[m, "mean"].idxmin()) for m in sorted(sl_one.m.unique())}
+a_best = sl_best[2]
+a_max = float(sl_one.alpha.max())
+m2 = sl_mean.loc[2]
 md(f"""
-**What we see (semantic lattice).**
+**What we see (semantic lattice). An interior optimum near α = 1, as the rank-based theory predicts.**
 
-* With local links only, greedy routing delivers {sl_base.success_rate * 100:.0f}% of messages within 300 clicks
-  ({sl_base.mean_clicks_all:.0f} clicks on average, failures counted as 300). Meaning-space alone is not navigable: the
-  walk crawls from neighbour to neighbour.
-* **One long-range link per article changes that, and how it is chosen matters.** Delivery is fastest at
-  **α = {a_best:g}**: {sl_mean.loc[a_best, 'mean_clicks_all']:.0f} clicks and {sl_mean.loc[a_best, 'success_rate'] * 100:.0f}% delivered,
-  against {sl_mean.loc[0.0, 'mean_clicks_all']:.0f} clicks ({sl_mean.loc[0.0, 'success_rate'] * 100:.0f}%) for uniformly random links (α = 0)
-  and {sl_mean.loc[sl_mean.index.max(), 'mean_clicks_all']:.0f} clicks ({sl_mean.loc[sl_mean.index.max(), 'success_rate'] * 100:.0f}%)
-  at α = {sl_mean.index.max():g}, where the "long-range" link is just another near neighbour.
-* So the curve has the U shape of Kleinberg's result, with its minimum between the uniform overlay and the purely local one.
-  The rank-based theory predicts α = 1 in the limit of a large network. With only 4,604 articles we see the same
-  finite-size shift as on the lattice in section 2, where the optimum also sat below its limiting value.
+* With local links only, greedy routing crawls from neighbour to neighbour: {sl_base.loc[2, 'mean_clicks_all']:.0f} clicks on average for
+  m = 2, {sl_base.loc[4, 'mean_clicks_all']:.0f} for m = 4 and {sl_base.loc[6, 'mean_clicks_all']:.0f} for m = 6.
+* One long-range link per article cuts that sharply, and **how the link is chosen matters**. For m = 2 delivery takes
+  {m2.loc[0.0, 'mean']:.0f} ± {m2.loc[0.0, 'sem']:.0f} clicks with uniformly random links (α = 0), **{m2.loc[a_best, 'mean']:.0f} ± {m2.loc[a_best, 'sem']:.0f} at α = {a_best:g}**,
+  and {m2.loc[a_max, 'mean']:.0f} ± {m2.loc[a_max, 'sem']:.0f} at α = {a_max:g}, where the "long-range" link is just another near neighbour
+  (mean ± standard error over 8 overlays).
+* The best α is {', '.join(f'{a:g} for m = {m}' for m, a in sl_best.items())}. Liben-Nowell et al. predict α = 1 for rank-based
+  links, the counterpart of Kleinberg's α = 2 on the plane.
+* The fewer local links there are, the deeper the valley: with m = 6 the local links already do much of the work and the
+  choice of α matters less.
+
+Together with section 6a this is our main finding about the overlay: **Kleinberg's effect is real in meaning-space, but
+it only shows once the local links are complete. Wikipedia's are not, which is why near links, not far ones, help there.**
 """)
 figure("07_semantic_lattice", "Our control: Kleinberg's model rebuilt in meaning-space",
-       "Local links = four nearest semantic neighbours; one long-range link per article with P ∝ rank^-α. "
-       "An interior α is best: neither uniformly random links nor purely local ones.")
+       "Local links = the m nearest semantic neighbours; one long-range link per article with P ∝ rank^-α. "
+       "Delivery is fastest near α = 1, the value the rank-based theory predicts: neither uniformly random links "
+       "nor purely local ones.")
 
 # %% [markdown]
 # ## 7. Measure 3: hubs
@@ -555,10 +585,15 @@ md(f"""
 * Human traffic follows betweenness (Spearman ρ = {hub_corr['betweenness']:.2f}) and follows our game-specific expected
   traffic a little better (ρ = {hub_corr['expected_traffic']:.2f}). {hub_corr['top20_overlap_with_betweenness']} of the 20 busiest human hubs
   are among the 20 articles of highest betweenness; {hub_corr['top20_overlap_with_expected']} are among the 20 of highest expected traffic.
-* **People concentrate on hubs more than shortest paths do.** The 20 busiest articles carry {conc_h * 100:.0f}% of all human
-  pass-throughs but only {conc_e * 100:.0f}% of the expected ones. The over-used articles are broad, familiar
-  topics (first table). The under-used ones (second table) are articles that shortest paths exploit but people do not
-  think of, often lists, years and other pages whose links are rich but whose topic does not suggest the target.
+  PageRank and in-degree predict human traffic about as well (ρ = {hub_corr['pagerank']:.2f} and {hub_corr['in_degree']:.2f}); out-degree
+  much less (ρ = {hub_corr['out_degree']:.2f}). People go where many links lead, not where many links start.
+* **People's traffic is not more concentrated than shortest-path traffic.** The 20 busiest articles carry {conc_h * 100:.0f}% of all
+  human pass-throughs, and the 20 busiest under the null model carry {conc_e * 100:.0f}% of the expected ones. Human paths are
+  longer, so nearly every hub gets more visits in absolute terms, but the shape is the same.
+* **What differs is which hubs.** People over-use broad *concepts* that organise their knowledge (first table: Animal,
+  North America, Plant, Agriculture, Chemistry). They under-use articles that shortest paths exploit because of their
+  very long link lists but whose topic does not suggest the target (second table: Argentina, the century pages, a list
+  of countries). People navigate by meaning, shortest paths by link count.
 """)
 figure("08_hubs", "Hubs: where people go against where shortest paths go",
        "One dot per article. Above the dashed line, people use the article more than random shortest paths for the same "
@@ -603,12 +638,13 @@ md(f"""
 
 * **Out.** The first click takes people to a much better connected article: on 5-click human paths the median number of links
   jumps from {p5.out_degree[0]:.0f} at the start to {p5.out_degree[1]:.0f} after one click, then falls steadily
-  ({', '.join(f'{v:.0f}' for v in p5.out_degree[2:5])}). In {drift_sum.loc['share_most_general_article_in_first_half', 'Humans'] * 100:.0f}% of human paths
-  the best-connected article sits in the first half.
+  ({', '.join(f'{v:.0f}' for v in p5.out_degree[2:5])}). The same shape appears at every path length (first figure).
 * **In.** Similarity to the target barely moves at first ({p5.sim_to_target[0]:.2f} at the start, {p5.sim_to_target[1]:.2f} after
   the first click) and climbs fastest over the last two clicks ({p5.sim_to_target[3]:.2f}, {p5.sim_to_target[4]:.2f}, then 1 at the target).
-  Similarity to the start falls from the first click on. In {drift_sum.loc['share_first_click_moves_away_from_target', 'Humans'] * 100:.0f}% of human
-  paths the first click moves *away* from the target in meaning: people give up closeness to gain connectivity.
+  Similarity to the start collapses at the first click ({p5.sim_to_start[1]:.2f}): one click is enough to leave the starting topic.
+  In {drift_sum.loc['share_first_click_moves_away_from_target', 'Humans'] * 100:.0f}% of human paths the first click moves *away* from the target in meaning
+  (random shortest paths: {drift_sum.loc['share_first_click_moves_away_from_target', 'Shortest path'] * 100:.0f}%; greedy-text: {drift_sum.loc['share_first_click_moves_away_from_target', 'Greedy: text'] * 100:.0f}%):
+  people are willing to give up closeness to gain connectivity, as an optimal route often must.
 * **The greedy navigator does not do this by itself.** On 5-click greedy-text routes the similarity to the target is already
   {g5.sim_to_target[1]:.2f} after one click (people: {p5.sim_to_target[1]:.2f}). It homes in at once and never deliberately visits a hub.
   That observation is what led us to add a hub bonus to the navigator (section 4).
@@ -648,8 +684,8 @@ md(f"""
 * Linked articles are clearly more similar than others (mean similarity {bd.mean_similarity[1]:.2f} at one click against
   {bd.mean_similarity[3]:.2f} at three), but beyond two clicks similarity says almost nothing about click distance. This is why
   greedy routing works well *near* the target and why the first clicks are the hard ones.
-* The least similar linked pairs are mostly **incidental mentions**: an article names a place, a unit, a year or a
-  material in passing and links it. These links are the network's organic long-range links. They are what
+* The least similar linked pairs are **incidental mentions**: a biography or an article about a band or an aircraft
+  names a country or a city in passing and links it. These links are the network's organic long-range links. They are what
   makes it a small world, and a meaning-based navigator systematically under-uses them, because a link that leads
   far away in meaning never looks like progress.
 * The two-click table shows the bridges: very general articles connect topics that have nothing to do with each other.
@@ -704,7 +740,7 @@ md(f"""
 * **The matrix is asymmetric: what matters is where you are going.** Columns differ more than rows. Articles in
   *{easy_in}* are the easiest to reach ({diam_table.loc[easy_in, 'mean clicks in']:.2f} clicks on average from anywhere), those in
   *{hard_in}* the hardest ({diam_table.loc[hard_in, 'mean clicks in']:.2f}). Everything links *to* countries and places; few articles link to a
-  specific piece of technology or mathematics.
+  specific piece of software, technology or science.
 """)
 figure("12_topical_diameter", "Topical diameter",
        "The most clicks needed to get from an article in the row category to one in the column category, over connected pairs.")
@@ -788,7 +824,7 @@ SUMMARY["headline"] = [
     {"value": f"{table_rand.loc['Random walk', 'success_rate'] * 100:.1f}%", "label": "of random pairs reached by a random walk within 100 clicks"},
     {"value": f"{table_rand.loc['Greedy: text', 'success_rate'] * 100:.1f}%", "label": f"reached by greedy routing on text similarity, in {table_rand.loc['Greedy: text', 'mean_clicks']:.2f} clicks on average"},
     {"value": f"{hrow.mean_clicks:.2f} vs {table_h.loc['Greedy: text', 'mean_clicks']:.2f}", "label": "mean clicks of people (completed games) against greedy-text, on the pairs people played"},
-    {"value": f"α ≈ {a_best:g}", "label": "best long-range exponent in our semantic lattice: an interior optimum, as Kleinberg's model predicts"},
+    {"value": f"α ≈ {a_best:g}", "label": "best long-range exponent in our semantic lattice: an interior optimum where the rank-based theory predicts α = 1"},
     {"value": f"{h1.human_share * 100:.0f}%", "label": f"of completed human games pass through {h1.article}, the busiest hub"},
     {"value": f"{overall * 100:.0f}%", "label": "of human games were completed; the rest were abandoned and are analysed separately"},
 ]
@@ -797,7 +833,7 @@ SUMMARY["numbers"] = {
     "hub_correlations": hub_corr, "machine_beats_median_human_share": machine_wins, "difficulty_rank_correlation": float(rho),
     "overlay_no_overlay_mean_clicks": float(ov_base.mean_clicks), "overlay_best": {"mode": best_ov[0], "k": int(best_ov[1]), "alpha": float(best_ov[2]),
                                                                               "mean_clicks": float(best_row.mean_clicks)},
-    "semantic_lattice_best_alpha": a_best, "human_completion_rate": overall,
+    "semantic_lattice_best_alpha_by_m": sl_best, "human_completion_rate": overall,
     "kleinberg_best_alpha_by_n": {int(n): float(a) for n, a in best["best alpha"].items()},
 }
 (RESULTS / "summary.json").write_text(json.dumps(SUMMARY, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -807,9 +843,9 @@ display(pd.DataFrame(SUMMARY["headline"]))
 # ### What is our own
 #
 # 1. **Kleinberg's experiment rebuilt in meaning-space** (section 6b): nearest-neighbour links plus one rank-based
-#    long-range link, which shows the interior optimum that an overlay on top of Wikipedia cannot show, and an
-#    explanation of *why* it cannot (Wikipedia already has its own long-range links: the incidental mentions of
-#    section 9).
+#    long-range link. It shows the interior optimum near α = 1 that an overlay on top of Wikipedia cannot show, and
+#    explains *why* it cannot: Wikipedia already has long-range links (the incidental mentions of section 9) but its
+#    local links in meaning-space are incomplete, so near links help there and far ones do not (section 6a).
 # 2. **Expected traffic** (section 7): a null model for hubs that respects which games were actually played, in place
 #    of plain betweenness.
 # 3. **The text + hubs navigator** (sections 4, 5, 8): a navigator designed from the measured human strategy, and
@@ -825,8 +861,8 @@ display(pd.DataFrame(SUMMARY["headline"]))
 # * Human statistics come from completed games; abandonment is concentrated on hard pairs (section 11).
 # * Text embeddings use the first 3,000 characters of each article. The 2007 school snapshot is a condensed
 #   Wikipedia, so some link structure of the full encyclopaedia is missing.
-# * Overlay results average three random overlays per setting on 1,500 pairs; differences of a few hundredths of a
-#   click are within noise. Category ties are broken at random.
+# * Overlay results on Wikipedia average three random overlays per setting on 1,500 pairs; differences of a few
+#   tenths of a click are within noise. Category ties are broken at random.
 # * The hub-bonus parameters were tuned on a separate set of 2,000 random pairs (seed 123), drawn independently of
 #   the evaluation pairs.
 #

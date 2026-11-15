@@ -151,7 +151,7 @@ def overlay(df, metric="mean_clicks_all", ylabel="mean clicks (failure = 100)", 
                         markersize=4, elinewidth=1)
             _end_label(ax, g.index[-1], g["mean"].iloc[-1], f"k = {k}", col)
         ax.axhline(base, color=INK, linestyle="--", linewidth=1.3)
-        ax.text(0.02, base, "no overlay", fontsize=9, color=INK, va="bottom")
+        ax.text(0.03, 0.04, "dashed line = no overlay", transform=ax.transAxes, fontsize=9, color=INK)
         ax.set_xlim(-0.15, max(df.alpha.dropna()) + 0.55)
         ax.set_xlabel("α   (0 = uniformly random overlay links)")
         ax.set_title(labels[mode], fontsize=10.5)
@@ -163,24 +163,27 @@ def overlay(df, metric="mean_clicks_all", ylabel="mean clicks (failure = 100)", 
 
 
 def semantic_lattice(df, save=None):
+    """Mean clicks against alpha, one line per number of local links m."""
     style()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.1))
-    sub = df[df.k == 1]
-    base = df[df.k == 0].iloc[0]
-    for ax, metric, lab in ((a, "mean_clicks_all", "mean clicks (failure = budget of 300)"),
-                            (b, "success_rate", "share of routes delivered")):
-        g = sub.groupby("alpha")[metric].agg(["mean", "std"])
-        ax.errorbar(g.index, g["mean"], yerr=g["std"].fillna(0), color=C[0], marker="o", capsize=2)
-        ax.axhline(base[metric], color=INK, linestyle="--", linewidth=1.3)
-        ax.text(g.index.max(), base[metric], "local links only", fontsize=9, color=INK, va="bottom", ha="right")
-        best = g["mean"].idxmin() if metric == "mean_clicks_all" else g["mean"].idxmax()
-        ax.plot(best, g.loc[best, "mean"], "o", color=C[1], markersize=9, markeredgecolor=SURFACE,
-                markeredgewidth=1.5, zorder=5)
-        ax.set_xlabel("α   (long-range link:  P ∝ rank^-α)")
-        ax.set_ylabel(lab)
-    a.set_title("Kleinberg's model rebuilt in meaning-space:\nnearest-neighbour links + one long-range link per article",
-                fontsize=10.5)
-    b.set_title("orange dot = best α", fontsize=10.5)
+    fig, ax = plt.subplots(figsize=(8.4, 4.6))
+    ms = sorted(set(df.m))
+    for m, col in zip(ms, C):
+        sub = df[(df.m == m) & (df.k == 1)]
+        g = sub.groupby("alpha").mean_clicks_all.agg(["mean", "sem"])
+        ax.errorbar(g.index, g["mean"], yerr=g["sem"].fillna(0), color=col, marker="o", capsize=2, elinewidth=1)
+        best = g["mean"].idxmin()
+        ax.plot(best, g.loc[best, "mean"], "o", color=INK, markersize=9, markerfacecolor="none", markeredgewidth=1.6, zorder=5)
+        base = float(df[(df.m == m) & (df.k == 0)].mean_clicks_all.iloc[0])
+        _end_label(ax, g.index[-1], g["mean"].iloc[-1], f"m = {m} local links  (local only: {base:.0f})", col)
+    ax.axvline(1, color=MUTED, linestyle=":", linewidth=1.2)
+    ax.set_yscale("log")
+    ax.set_yticks([10, 20, 50, 100], ["10", "20", "50", "100"])
+    ax.set_xlim(-0.1, df.alpha.max() + 1.75)
+    ax.set_xticks([0, 0.5, 1, 1.5, 2, 3])
+    ax.set_xlabel("α   (one long-range link per article:  P ∝ rank^-α)")
+    ax.set_ylabel("mean clicks to deliver (log scale)")
+    ax.set_title("Kleinberg's model rebuilt in meaning-space: fastest near α = 1\n"
+                 "ring = best α;  bars = standard error over 8 overlays", fontsize=10.5)
     fig.tight_layout()
     return _done(fig, save)
 
@@ -195,8 +198,8 @@ def hubs(df, save=None, n_labels=14):
     lo, hi = 0.002, max(x.max(), y.max()) * 1.6
     ax.plot([lo, hi], [lo, hi], color=INK, linestyle="--", linewidth=1.2)
     ax.text(hi * 0.5, hi * 0.72, "people = shortest paths", rotation=38, fontsize=9, color=INK, ha="right")
-    pick = list(df.nlargest(n_labels // 2 + 2, "human_traffic").index)
-    under = df[df.expected_share > 0.004].nsmallest(n_labels // 2 - 2, "over_use").index
+    pick = list(df.nlargest(4, "human_traffic").index) + list(df[df.expected_share > 0.004].nlargest(4, "over_use").index)
+    under = df[df.expected_share > 0.004].nsmallest(5, "over_use").index
     for i in dict.fromkeys(pick + list(under)):
         ax.annotate(df.article[i], (x[i], y[i]), xytext=(4, 3), textcoords="offset points", fontsize=8.5, color=INK)
         ax.scatter([x[i]], [y[i]], s=22, color=C[1], zorder=4, edgecolors=SURFACE, linewidths=0.8)

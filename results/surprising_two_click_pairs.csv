@@ -1,0 +1,16 @@
+from,via,n_bridges,to,similarity
+Charles Dickens,United States,1,Palmyra Atoll,-0.33931711316108704
+Palmyra Atoll,United Kingdom,1,Charles Dickens,-0.33931711316108704
+Super Mario Bros.,United States,1,Liberia,-0.33924785256385803
+Martin Luther,"Christianity, Roman Catholic Church",2,Oceania,-0.33192864060401917
+Knights of Columbus,Crusades,1,Nile,-0.3217316269874573
+Abraham Lincoln,Ronald Reagan,1,Beirut,-0.3211519122123718
+Beirut,"19th century, United States",2,Abraham Lincoln,-0.3211519122123718
+Milan,Basketball,1,Theodore Roosevelt,-0.31692659854888916
+Mario,"English language, United States",2,Liberia,-0.3138689696788788
+"Louisville, Kentucky",Argentina,1,Jorge Luis Borges,-0.3129774034023285
+Gustavus Franklin Swift,"Singapore, United States",2,Malaysia,-0.3113787770271301
+Akira Kurosawa,United States,1,West Virginia,-0.30348947644233704
+David Cameron,"Sweden, United Kingdom",2,Opera,-0.3029940128326416
+"Arthur Wellesley, 1st Duke of Wellington",Ottawa,1,Gulf of Mexico,-0.2996786832809448
+Frederick Douglass,United States,1,Potato,-0.299241304397583
