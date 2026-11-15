@@ -202,7 +202,7 @@ const APPROACHES = [
   { id: "link", name: "Greedy: links (node2vec)", color: "--s2", note: "similarity learned from the link graph", on: false },
   { id: "cat", name: "Greedy: category", color: "--s3", note: "steps apart in the category tree", on: false },
   { id: "ens", name: "Greedy: ensemble", color: "--s7", note: "text + links + category", on: false },
-  { id: "hub", name: "Hub-then-home", color: "--s5", note: "text, with a fading bonus for hubs", on: false },
+  { id: "hub", name: "Greedy: text + hubs", color: "--s5", note: "text similarity plus a bonus for well-connected articles", on: false },
   { id: "ov", name: "Greedy: text + overlay", color: "--s4", note: "", on: true },
   { id: "rw", name: "Random walk", color: "--muted", note: "baseline: a random link each step", on: false },
 ];
@@ -246,9 +246,7 @@ function chips(route, color, maxShow = 14) {
       const ov = route.ovHops.includes(i - 1);
       parts.push(`<span class="hop${ov ? " ov" : ""}" title="${ov ? "overlay link" : "link"}">${ov ? "&#10230; overlay &#10230;" : "&rarr;"}</span>`);
     }
-    const isBack = i >= 2 && p[i] === p[i - 2] && i + 1 < p.length;
     parts.push(`<span class="chip${i === 0 || i === p.length - 1 ? " end" : ""}" data-n="${p[i]}" style="--c:${color}">${esc(W.names[p[i]])}</span>`);
-    void isBack;
   }
   return parts.join("");
 }
@@ -505,7 +503,7 @@ function playFinish() {
   const add = (name, r) => rows.push([name, r.success ? r.clicks : "failed", r.pages]);
   add("Greedy: text", greedy(s, t, scorers.text(t)));
   add("Greedy: links (node2vec)", greedy(s, t, scorers.link(t)));
-  add("Hub-then-home", greedy(s, t, scorers.text(t), { bonus: hubBonus }));
+  add("Greedy: text + hubs", greedy(s, t, scorers.text(t), { bonus: hubBonus }));
   const rw = randomWalk(s, t, mulberry32(s * 31 + t));
   rows.push(["Random walk", rw.success ? rw.clicks : `not reached in ${rw.clicks}`, null]);
   let h = `<h2>How it compares</h2><table class="cmp"><tr><th>Who</th><th>Clicks</th><th>Path</th></tr>`;
@@ -562,8 +560,8 @@ function latDraw() {
   const arc = (a, b) => { const [x1, y1] = P(a), [x2, y2] = P(b), mx = (x1 + x2) / 2 - (y2 - y1) * 0.18, my = (y1 + y2) / 2 + (x2 - x1) * 0.18;
     lctx.beginPath(); lctx.moveTo(x1, y1); lctx.quadraticCurveTo(mx, my, x2, y2); lctx.stroke(); };
   if ($("lAll").checked) { lctx.strokeStyle = css("--s2"); lctx.globalAlpha = 0.16; lctx.lineWidth = 1; for (let u = 0; u < n * n; u++) arc(u, lat.lr[u]); lctx.globalAlpha = 1; }
-  lctx.fillStyle = css("--axis");
-  for (let u = 0; u < n * n; u++) { const [x, y] = P(u); lctx.beginPath(); lctx.arc(x, y, n > 40 ? 1.2 : 1.8, 0, 6.3); lctx.fill(); }
+  lctx.fillStyle = css("--muted");
+  for (let u = 0; u < n * n; u++) { const [x, y] = P(u); lctx.beginPath(); lctx.arc(x, y, n > 40 ? 1.3 : 2.2, 0, 6.3); lctx.fill(); }
   const p = lat.path.slice(0, lat.shown + 1);
   let jumps = 0;
   for (let i = 0; i + 1 < p.length; i++) {
@@ -639,7 +637,7 @@ function torusSteps(n, alpha, routes, rng) {
 const expSeries = [];
 $("eRun").onclick = () => {
   const n = +$("eN").value, routes = +$("eR").value, alphas = Array.from({ length: 17 }, (_, i) => i * 0.25);
-  const colors = ["--s1", "--s2", "--s3", "--s7", "--s5"], s = { name: `n = ${n}`, color: css(colors[expSeries.length % colors.length]), pts: [] };
+  const colors = ["--s1", "--s2", "--s3", "--s7", "--s5"], cv = colors[expSeries.length % colors.length], s = { name: `n = ${n}`, colorVar: cv, color: css(cv), pts: [] };
   expSeries.push(s); $("eRun").disabled = true;
   const rng = mulberry32(42 + expSeries.length); let i = 0;
   const tick = () => {
@@ -672,12 +670,20 @@ function showTab(id) {
   for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === id);
   for (const s of document.querySelectorAll(".tab")) s.classList.toggle("on", s.id === id);
   if (id === "race") drawMap();
-  if (id === "lattice") { if (!lat.lr) latReset(false); else latDraw(); drawExp(); }
+  if (id === "lattice") { if (!lat.lr) { latReset(false); $("lRoute").click(); } else latDraw(); drawExp(); }
   if (id === "play" && play.s < 0) playStart(state.s, state.t);
 }
 $("tabs").addEventListener("click", (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+if (/light|dark/.test(location.search)) document.documentElement.dataset.theme = location.search.includes("dark") ? "dark" : "light";
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { base = null; drawMap(); drawDrift(); if ($("lattice").classList.contains("on")) { latDraw(); drawExp(); } }, 150); });
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { base = null; render(); });
+const repaint = () => { base = null; if (state.s >= 0) render(); if (lat.lr) latDraw(); if (expSeries.length) drawExp(); };
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
+$("theme").onclick = () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  for (const s of expSeries) s.color = css(s.colorVar);
+  repaint();
+};
 
 /* ------------------------------------------------------ self-test ---- */
 function selfTest() {       // do the JavaScript navigators reproduce the Python routes?
@@ -693,6 +699,7 @@ function selfTest() {       // do the JavaScript navigators reproduce the Python
 }
 
 drawFindings();
-setPair(...W.examples[0]);
+setPair(...W.examples[2]);
 if (location.hash === "#selftest") selfTest();
 if (["#play", "#lattice", "#findings"].includes(location.hash)) showTab(location.hash.slice(1));
+if (location.hash === "#lattice-run") { showTab("lattice"); $("eN").value = "100"; $("eR").value = "500"; $("eRun").click(); }

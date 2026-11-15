@@ -15,7 +15,7 @@ SEQ = LinearSegmentedColormap.from_list("seq_blue", ["#eef4fd", "#cde2fb", "#86b
 
 NAV_COLOR = {
     "Greedy: text": C[0], "Greedy: links (node2vec)": C[1], "Greedy: category": C[2],
-    "Greedy: ensemble": C[6], "Hub-then-home": C[4], "Random walk": MUTED,
+    "Greedy: ensemble": C[6], "Greedy: text + hubs": C[4], "Random walk": MUTED,
     "Humans": C[7], "Shortest path": INK,
 }
 

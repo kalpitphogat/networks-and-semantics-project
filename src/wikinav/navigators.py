@@ -50,7 +50,7 @@ def greedy(out_adj, closeness, s: int, t: int, budget: int = DEFAULT_BUDGET, rng
 
     overlay    optional list of arrays: extra links per node (long-range overlay).
     hub_bonus  optional callable(step, candidates) -> array added to the scores
-               (used by the hub-then-home navigator).
+               (used by the hub-bonus navigator).
     """
     rng = rng or np.random.default_rng(0)
     col = closeness[:, t]
@@ -117,11 +117,12 @@ def random_walk(out_adj, s: int, t: int, budget: int = DEFAULT_BUDGET, rng=None)
 
 
 def make_hub_bonus(out_degree: np.ndarray, beta: float, decay: float):
-    """Bonus for well-connected articles that fades with every click:
+    """Bonus for well-connected articles:
     beta * decay^step * log(1 + outdeg) / log(1 + max outdeg).
 
-    This encodes the human strategy reported by West & Leskovec (2012): first
-    get out to a hub, then home in on the target by content."""
+    With decay < 1 the bonus fades with every click, which encodes the human
+    strategy reported by West & Leskovec (2012): first get out to a hub, then
+    home in on the target by content. With decay = 1 it never fades."""
     norm = np.log1p(out_degree) / np.log1p(out_degree.max())
 
     def bonus(step: int, cand: np.ndarray) -> np.ndarray:

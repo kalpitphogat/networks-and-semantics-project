@@ -102,7 +102,7 @@ def human_pairs(ctx: Context) -> pd.DataFrame:
 # running navigators
 # ---------------------------------------------------------------------------
 
-def navigator_suite(ctx: Context, hub_params=(0.2, 0.5)):
+def navigator_suite(ctx: Context, hub_params=(0.4, 1.0)):
     """name -> function(s, t, rng) -> Route, for the organic network."""
     adj = ctx.ws.out_adj
     hub = navigators.make_hub_bonus(ctx.out_degree, *hub_params)
@@ -111,7 +111,7 @@ def navigator_suite(ctx: Context, hub_params=(0.2, 0.5)):
         "Greedy: links (node2vec)": lambda s, t, rng: navigators.greedy(adj, ctx.sim_link, s, t, BUDGET, rng),
         "Greedy: category": lambda s, t, rng: navigators.greedy(adj, ctx.clo_cat, s, t, BUDGET, rng),
         "Greedy: ensemble": lambda s, t, rng: navigators.greedy(adj, ctx.fusion, s, t, BUDGET, rng),
-        "Hub-then-home": lambda s, t, rng: navigators.greedy(adj, ctx.sim_text, s, t, BUDGET, rng, hub_bonus=hub),
+        "Greedy: text + hubs": lambda s, t, rng: navigators.greedy(adj, ctx.sim_text, s, t, BUDGET, rng, hub_bonus=hub),
         "Random walk": lambda s, t, rng: navigators.random_walk(adj, s, t, BUDGET, rng),
     }
 
@@ -132,12 +132,13 @@ def summarise(routes: list[Route], shortest: np.ndarray) -> dict:
             median_clicks=float(np.median(c)), mean_clicks=float(c.mean()),
             p90_clicks=float(np.percentile(c, 90)), mean_stretch=float((c / sp).mean()),
             optimal_share=float((c == sp).mean()),
+            mean_clicks_all=float(np.where(ok, clicks, BUDGET).mean()),
             mean_back_clicks=float(np.mean([r.back_clicks for r, o in zip(routes, ok) if o])),
         )
     return out
 
 
-def compare_on_random_pairs(ctx: Context, n_pairs: int = 3000, seed: int = 0, hub_params=(0.2, 0.5)):
+def compare_on_random_pairs(ctx: Context, n_pairs: int = 3000, seed: int = 0, hub_params=(0.4, 1.0)):
     """Measure 1a: every navigator vs the shortest path on random pairs."""
     pairs = random_pairs(ctx, n_pairs, seed)
     sp = ctx.dist[pairs[:, 0], pairs[:, 1]]
@@ -151,7 +152,7 @@ def compare_on_random_pairs(ctx: Context, n_pairs: int = 3000, seed: int = 0, hu
 
 
 def compare_with_humans(ctx: Context, min_finished: int = 1, max_pairs: int | None = None,
-                        seed: int = 0, hub_params=(0.2, 0.5)):
+                        seed: int = 0, hub_params=(0.4, 1.0)):
     """Measure 1b: navigators vs people, on exactly the pairs people completed."""
     hp = human_pairs(ctx)
     hp = hp[(hp.n_finished >= min_finished) & (hp.shortest > 0)].reset_index(drop=True)
@@ -176,9 +177,9 @@ def compare_with_humans(ctx: Context, min_finished: int = 1, max_pairs: int | No
     return hp, routes, table
 
 
-def tune_hub_bonus(ctx: Context, n_pairs: int = 1000, seed: int = 123,
-                   betas=(0.0, 0.05, 0.1, 0.2, 0.4, 0.8), decays=(0.25, 0.5, 0.75, 1.0)) -> pd.DataFrame:
-    """Grid search for the hub-then-home navigator on a development set of pairs
+def tune_hub_bonus(ctx: Context, n_pairs: int = 2000, seed: int = 123,
+                   betas=(0.0, 0.1, 0.2, 0.3, 0.4, 0.6), decays=(0.5, 0.75, 1.0)) -> pd.DataFrame:
+    """Grid search for the hub-bonus navigator on a development set of pairs
     (a different seed from every evaluation set)."""
     pairs = random_pairs(ctx, n_pairs, seed)
     sp = ctx.dist[pairs[:, 0], pairs[:, 1]]
