@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigating Wikipedia</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Navigating Wikipedia</h1>
+    <p>Finding a path between two articles using only the links you can see &middot; AIM608 mini project 1</p>
+  </div>
+  <nav id="tabs">
+    <button data-tab="race" class="on">Navigator race</button>
+    <button data-tab="play">Play it yourself</button>
+    <button data-tab="lattice">Small-world lab</button>
+    <button data-tab="findings">Findings</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============================================================ RACE == -->
+<section id="race" class="tab on">
+  <div class="controls card">
+    <div class="row">
+      <label>Start <input id="src" list="articles" autocomplete="off" placeholder="type an article"></label>
+      <span class="arrow">&rarr;</span>
+      <label>Target <input id="dst" list="articles" autocomplete="off" placeholder="type an article"></label>
+      <button id="go" class="primary">Find paths</button>
+      <button id="swap" title="swap start and target">&#8646;</button>
+      <span class="sep"></span>
+      <button id="rnd">Random pair</button>
+      <button id="rndHuman">Random pair people played</button>
+      <select id="examples"><option value="">Examples&hellip;</option></select>
+    </div>
+    <div class="row small">
+      <label class="check"><input type="checkbox" id="ovOn" checked> Long-range overlay</label>
+      <label>links per article k
+        <select id="ovK"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+      <label>distance
+        <select id="ovMode"><option value="rank">semantic rank</option><option value="hops">click distance</option></select></label>
+      <label>&alpha; <input type="range" id="ovA" min="0" max="3" step="0.25" value="1"><output id="ovAout">1.00</output></label>
+      <button id="ovSeed" title="draw a fresh random overlay">New overlay</button>
+      <span class="hint">&alpha; = 0 picks overlay links uniformly at random; larger &alpha; keeps them closer.</span>
+    </div>
+    <datalist id="articles"></datalist>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <div class="cardhead"><h2>Map of meaning</h2>
+          <span class="hint">Each dot is an article, placed by its text. Click = set start, shift-click = set target.</span></div>
+        <div class="mapwrap"><canvas id="map"></canvas><div id="tip" class="tip"></div></div>
+        <div id="legend" class="legend"></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><h2>Topic drift</h2>
+          <span class="hint">Text similarity to the target after each click, for the routes ticked on the right.</span></div>
+        <div id="drift" class="chart"></div>
+      </div>
+    </div>
+    <div>
+      <div id="summary" class="card summary"></div>
+      <div id="routes"></div>
+      <div id="humans" class="card"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAY == -->
+<section id="play" class="tab">
+  <div class="card">
+    <div class="row">
+      <div class="goal">Get from <b id="pSrc"></b> to <b id="pDst"></b> by clicking links only.</div>
+      <span class="sep"></span>
+      <button id="pBack">&larr; Back</button>
+      <button id="pNew">New random pair</button>
+      <button id="pSame">Use the pair from the race tab</button>
+      <label class="check"><input type="checkbox" id="pHint"> Show hints (similarity to target)</label>
+    </div>
+    <div class="row"><div id="pTrail" class="trail"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="cardhead"><h2 id="pTitle"></h2><span id="pCount" class="hint"></span></div>
+      <input id="pFilter" placeholder="filter links&hellip;" class="filter">
+      <div id="pLinks" class="links"></div>
+    </div>
+    <div class="card" id="pResult"><h2>How it compares</h2>
+      <p class="hint">Reach the target to see your path next to the shortest path, the navigators and other people.</p></div>
+  </div>
+</section>
+
+<!-- ========================================================= LATTICE == -->
+<section id="lattice" class="tab">
+  <div class="card">
+    <div class="row">
+      <label>grid side <select id="lN"><option>20</option><option selected>30</option><option>40</option><option>60</option></select></label>
+      <label>&alpha; <input type="range" id="lA" min="0" max="4" step="0.25" value="2"><output id="lAout">2.00</output></label>
+      <button id="lNew">New long-range links</button>
+      <button id="lRoute" class="primary">Route a random pair</button>
+      <label class="check"><input type="checkbox" id="lAll"> Show every long-range link</label>
+      <span class="hint">Or click two nodes: first the start, then the target.</span>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="cardhead"><h2>Kleinberg's lattice</h2><span id="lInfo" class="hint"></span></div>
+      <canvas id="lat"></canvas>
+      <div class="legend"><span><i style="background:var(--s1)"></i>grid step</span>
+        <span><i style="background:var(--s2)"></i>long-range jump</span>
+        <span><i class="dash"></i>long-range link of a node on the route (not taken)</span></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><h2>Delivery time against &alpha;</h2>
+        <span class="hint">Mean greedy steps over random pairs on an n &times; n torus, simulated in your browser.</span></div>
+      <div class="row small">
+        <label>n <select id="eN"><option>100</option><option selected>300</option><option>1000</option></select></label>
+        <label>routes per &alpha; <select id="eR"><option>500</option><option selected>2000</option></select></label>
+        <button id="eRun" class="primary">Run experiment</button><span id="eStatus" class="hint"></span>
+      </div>
+      <div id="eChart" class="chart tall"></div>
+      <p class="hint">Theory (Kleinberg 2000): only &alpha; = 2 gives delivery in O(log&sup2; n) steps. For every other &alpha; the
+        time grows as a power of n. On finite lattices the best &alpha; sits a little below 2 and creeps up as n grows.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== FINDINGS == -->
+<section id="findings" class="tab">
+  <div id="tiles" class="tiles"></div>
+  <div id="figs"></div>
+</section>
+</main>
+
+<footer>
+  Data: Wikispeedia (West, Pineau &amp; Precup 2009; West &amp; Leskovec 2012), from SNAP. Every navigator on this page runs live in
+  your browser and sees only the links of the article it stands on. <span id="selftest"></span>
+</footer>
+
+<script src="data/wiki.js"></script>
+<script src="data/findings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

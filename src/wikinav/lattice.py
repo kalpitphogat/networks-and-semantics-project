@@ -38,11 +38,55 @@ def offset_table(n: int, alpha: float) -> tuple[np.ndarray, np.ndarray, np.ndarr
     return dx, dy, cdf
 
 
+class OffsetSampler:
+    """Draws long-range offsets (dx, dy) with P ~ d^-alpha using O(n) memory.
+
+    ``offset_table`` enumerates all n^2 offsets, which is exact but too big for
+    large lattices. Here we first draw the distance d (there are count(d) nodes
+    at distance d, so P(d) ~ count(d) d^-alpha), then a node uniformly among
+    those at distance d. Requires an odd side n = 2h + 1, for which the number
+    of 1-D offsets of size r is 1 (r = 0) or 2 (1 <= r <= h).
+    """
+
+    def __init__(self, n: int, alpha: float):
+        if n % 2 == 0:
+            raise ValueError("OffsetSampler needs an odd lattice side")
+        self.n, self.h = n, n // 2
+        c1 = np.full(self.h + 1, 2.0)
+        c1[0] = 1.0
+        self.count = np.convolve(c1, c1)            # nodes at distance d, d = 0 .. 2h
+        d = np.arange(1, 2 * self.h + 1, dtype=np.float64)
+        cdf = np.cumsum(self.count[1:] * d ** (-alpha))
+        self.cdf = cdf / cdf[-1]
+
+    def draw(self, size: int, rng) -> tuple[np.ndarray, np.ndarray]:
+        h = self.h
+        d = np.minimum(np.searchsorted(self.cdf, rng.random(size)), 2 * h - 1) + 1
+        lo, hi = np.maximum(0, d - h), np.minimum(d, h)
+        a = np.empty(size, dtype=np.int64)          # |dx|
+        todo = np.arange(size)
+        while todo.size:                            # rejection: weight c1[a] * c1[d - a] in {2, 4}
+            cand = rng.integers(lo[todo], hi[todo] + 1)
+            w = np.where(cand == 0, 1, 2) * np.where(d[todo] - cand == 0, 1, 2)
+            ok = rng.random(todo.size) < w / 4.0
+            a[todo[ok]] = cand[ok]
+            todo = todo[~ok]
+        b = d - a
+        return a * rng.choice((-1, 1), size), b * rng.choice((-1, 1), size)
+
+
 def greedy_route_lengths(n: int, alpha: float, n_routes: int = 1000, seed: int = 0,
                          table=None) -> np.ndarray:
-    """Number of greedy steps for ``n_routes`` random (source, target) pairs."""
+    """Number of greedy steps for ``n_routes`` random (source, target) pairs.
+
+    Odd n uses the O(n)-memory ``OffsetSampler``; even n (or an explicit
+    ``table``) uses the full offset table."""
     rng = np.random.default_rng(seed)
-    dx, dy, cdf = table if table is not None else offset_table(n, alpha)
+    sampler = None
+    if table is None and n % 2 == 1:
+        sampler = OffsetSampler(n, alpha)
+    else:
+        dx, dy, cdf = table if table is not None else offset_table(n, alpha)
     x, y = rng.integers(0, n, n_routes), rng.integers(0, n, n_routes)
     tx, ty = rng.integers(0, n, n_routes), rng.integers(0, n, n_routes)
     steps = np.zeros(n_routes, dtype=np.int64)
@@ -58,9 +102,12 @@ def greedy_route_lengths(n: int, alpha: float, n_routes: int = 1000, seed: int =
         nx = np.where(move_x, (cx + sx) % n, cx)
         ny = np.where(move_x, cy, (cy + sy) % n)
         # the node's single long-range contact, drawn on first visit
-        k = np.searchsorted(cdf, rng.random(active.size))
-        k = np.minimum(k, cdf.size - 1)
-        lx, ly = (cx + dx[k]) % n, (cy + dy[k]) % n
+        if sampler is not None:
+            ox, oy = sampler.draw(active.size, rng)
+        else:
+            k = np.minimum(np.searchsorted(cdf, rng.random(active.size)), cdf.size - 1)
+            ox, oy = dx[k], dy[k]
+        lx, ly = (cx + ox) % n, (cy + oy) % n
         ldist = torus_delta(lx, gx, n) + torus_delta(ly, gy, n)
         use_long = ldist < dist - 1                   # grid move always reaches dist-1
         x[active] = np.where(use_long, lx, nx)
@@ -70,7 +117,7 @@ def greedy_route_lengths(n: int, alpha: float, n_routes: int = 1000, seed: int =
     return steps
 
 
-def sweep(sizes=(100, 300, 1000), alphas=None, n_routes: int = 1000, seed: int = 0):
+def sweep(sizes=(101, 301, 1001), alphas=None, n_routes: int = 1000, seed: int = 0):
     """Mean greedy delivery time for every (lattice side, alpha)."""
     if alphas is None:
         alphas = np.round(np.arange(0.0, 4.01, 0.25), 2)
@@ -92,3 +139,23 @@ def explicit_lattice(n: int, alpha: float, seed: int = 0):
     k = np.minimum(np.searchsorted(cdf, rng.random((n, n))), cdf.size - 1)
     gx, gy = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
     return (gx + dx[k]) % n, (gy + dy[k]) % n
+
+
+def theory_exponent(alpha: float) -> float:
+    """Kleinberg's lower-bound exponent: greedy delivery time grows at least like
+    n^beta with beta = (2 - alpha)/3 for alpha < 2 and (alpha - 2)/(alpha - 1)
+    for alpha > 2; at alpha = 2 it is polylogarithmic (beta = 0)."""
+    if alpha < 2:
+        return (2 - alpha) / 3
+    return (alpha - 2) / (alpha - 1)
+
+
+def fitted_exponents(rows, min_n: int = 0):
+    """Least-squares slope of log(mean steps) against log(n), per alpha."""
+    out = []
+    for a in sorted({r["alpha"] for r in rows}):
+        pts = [(r["n"], r["mean_steps"]) for r in rows if r["alpha"] == a and r["n"] >= min_n]
+        x, y = np.log([p[0] for p in pts]), np.log([p[1] for p in pts])
+        out.append({"alpha": a, "fitted_exponent": float(np.polyfit(x, y, 1)[0]),
+                    "theory_lower_bound": theory_exponent(a)})
+    return out

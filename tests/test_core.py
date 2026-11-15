@@ -149,7 +149,7 @@ def test_overlay_route_marks_overlay_hops():
 
 # ------------------------------------------------------------- lattice ----
 def test_lattice_greedy_never_worse_than_grid_and_alpha_matters():
-    n = 60
+    n = 61
     for alpha in (0.0, 2.0, 8.0):
         steps = lattice.greedy_route_lengths(n, alpha, n_routes=300, seed=1)
         assert steps.max() <= n          # torus diameter = 2 * (n // 2)
@@ -166,6 +166,24 @@ def test_lattice_offsets_follow_power_law():
     d = np.abs(dx) + np.abs(dy)
     # P(specific node at distance 1) / P(specific node at distance 5) = 5^2
     assert np.isclose(p[d == 1][0] / p[d == 5][0], 25.0)
+
+
+def test_offset_sampler_matches_exact_table():
+    """The O(n) sampler must reproduce the exact distribution of distances."""
+    n, alpha = 21, 1.5
+    dx, dy, cdf = lattice.offset_table(n, alpha)
+    p = np.diff(np.concatenate([[0], cdf]))
+    d = np.abs(dx) + np.abs(dy)
+    exact = np.bincount(d, weights=p, minlength=n)
+    rng = np.random.default_rng(0)
+    ox, oy = lattice.OffsetSampler(n, alpha).draw(400_000, rng)
+    assert np.abs(ox).max() <= n // 2 and np.abs(oy).max() <= n // 2
+    emp = np.bincount(np.abs(ox) + np.abs(oy), minlength=n) / 400_000
+    assert np.abs(emp - exact).max() < 0.004
+    # and uniform within a distance shell: 4 nodes at distance 1
+    shell = (np.abs(ox) + np.abs(oy)) == 1
+    share = np.mean(ox[shell] == 1)
+    assert abs(share - 0.25) < 0.01
 
 
 # ------------------------------------------------------------ analysis ----
