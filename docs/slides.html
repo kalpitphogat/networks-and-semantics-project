@@ -39,14 +39,14 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
 </head>
 <body>
 
-<section class="slide title" data-who="Kalpit">
+<section class="slide title" data-who="Lakshya">
   <div class="kicker">AIM608 Networks and Semantics I &middot; mini project 1</div>
   <h1>Navigating Wikipedia</h1>
   <p>Finding a path between two articles while seeing only the links on the page in front of you.</p>
   <p><b>Kalpit</b> BT2024093 &middot; <b>Lakshya Jain</b> BT2024044 &middot; <b>Pushkar Yadav</b> BT2024153 &middot; <b>Dilksh</b> BT2024253</p>
 </section>
 
-<section class="slide" data-who="Kalpit">
+<section class="slide" data-who="Lakshya">
   <div class="kicker">The question</div>
   <h2>Short paths exist. Can they be found without seeing the map?</h2>
   <div class="body wide">
@@ -65,7 +65,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Kalpit">
+<section class="slide" data-who="Lakshya">
   <div class="kicker">Warm-up</div>
   <h2>Kleinberg's lattice: greedy routing is fast only near &alpha; = 2</h2>
   <div class="body fig">
@@ -99,7 +99,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Lakshya">
+<section class="slide" data-who="Kalpit">
   <div class="kicker">Measure 1 &middot; path length</div>
   <h2>A random walk fails; greedy routing on meaning finds the way</h2>
   <div class="body">
@@ -121,7 +121,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Lakshya">
+<section class="slide" data-who="Kalpit">
   <div class="kicker">Measure 1 &middot; against people</div>
   <h2>People 5.30 clicks, greedy-text 6.66, text + hubs 5.59</h2>
   <div class="body fig">
@@ -135,7 +135,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Pushkar">
+<section class="slide" data-who="Kalpit">
   <div class="kicker">Measure 2 &middot; the overlay on Wikipedia</div>
   <h2>Random long-range links do not help. Near links in meaning do.</h2>
   <div class="body fig">
@@ -150,7 +150,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Pushkar">
+<section class="slide" data-who="Kalpit">
   <div class="kicker">Our own experiment</div>
   <h2>Kleinberg's model rebuilt in meaning-space: an optimum around &alpha; = 1</h2>
   <div class="body fig">
@@ -164,7 +164,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Dilksh">
+<section class="slide" data-who="Pushkar">
   <div class="kicker">Measure 3 &middot; hubs</div>
   <h2>People route through broad concepts, shortest paths through long link lists</h2>
   <div class="body fig">
@@ -178,7 +178,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Dilksh">
+<section class="slide" data-who="Pushkar">
   <div class="kicker">Measure 4 &middot; topic drift</div>
   <h2>People go out to a general article, then in towards the target</h2>
   <div class="body wide">
@@ -191,21 +191,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Lakshya">
-  <div class="kicker">Measures 5 and 6</div>
-  <h2>Surprising links and topical diameter</h2>
-  <div class="body">
-    <ul>
-      <li>Mean text similarity: <b>0.25</b> at one click, 0.09 at two, about 0.03 beyond, the same as unconnected pairs.</li>
-      <li>Least similar linked pairs are passing mentions: <i>Henry Moore &rarr; Toronto</i>, <i>Douglas Adams &rarr; Qatar</i>. These are Wikipedia's own long-range links.</li>
-      <li>Largest topical diameter: <b>9 clicks</b>, IT &rarr; Business Studies.</li>
-      <li>The target's category decides: Countries are easiest to reach (2.47 clicks), IT and Science hardest (3.5).</li>
-    </ul>
-    <img src="../results/figures/13_topical_mean_distance.png" alt="Mean clicks between each pair of categories">
-  </div>
-</section>
-
-<section class="slide" data-who="Dilksh">
+<section class="slide" data-who="Pushkar">
   <div class="kicker">Completed and abandoned games</div>
   <h2>People give up on hard targets. The navigator does not.</h2>
   <div class="body fig">
@@ -220,7 +206,21 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Pushkar">
+<section class="slide" data-who="Dilksh">
+  <div class="kicker">Measures 5 and 6</div>
+  <h2>Surprising links and topical diameter</h2>
+  <div class="body">
+    <ul>
+      <li>Mean text similarity: <b>0.25</b> at one click, 0.09 at two, about 0.03 beyond, the same as unconnected pairs.</li>
+      <li>Least similar linked pairs are passing mentions: <i>Henry Moore &rarr; Toronto</i>, <i>Douglas Adams &rarr; Qatar</i>. These are Wikipedia's own long-range links.</li>
+      <li>Largest topical diameter: <b>9 clicks</b>, IT &rarr; Business Studies.</li>
+      <li>The target's category decides: Countries are easiest to reach (2.47 clicks), IT and Science hardest (3.5).</li>
+    </ul>
+    <img src="../results/figures/13_topical_mean_distance.png" alt="Mean clicks between each pair of categories">
+  </div>
+</section>
+
+<section class="slide" data-who="Dilksh">
   <div class="kicker">Wrap-up</div>
   <h2>What is our own, and what to keep in mind</h2>
   <div class="body">
@@ -239,7 +239,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   </div>
 </section>
 
-<section class="slide" data-who="Pushkar">
+<section class="slide" data-who="Dilksh">
   <div class="kicker">Declaration</div>
   <h2>Tools and sources</h2>
   <div class="body wide">

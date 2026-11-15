@@ -5,15 +5,14 @@ Every number here comes from `notebooks/Navigating_Wikipedia.ipynb`; the section
 
 ## Running order (30 minutes)
 
-| Time | Part | What to show | Speaker |
-|---|---|---|---|
-| 0:00 to 0:03 | The question | Demo, *Navigator race* tab, pair **Brain → Telephone**. "A player sees one page at a time. 1,040 people finished this pair, 1,004 gave up." | Kalpit |
-| 0:03 to 0:08 | Warm-up: Kleinberg's lattice | Demo, *Small-world lab*: route a pair at α = 0, 2, 4, then run the experiment. Then figure 01. | Kalpit |
-| 0:08 to 0:14 | The navigators and path length | Three notions of closeness [3]. Demo: tick each navigator on and off. Figures 02, 03, 04. | Lakshya |
-| 0:14 to 0:20 | The overlay | Demo: overlay slider on a slow pair. Figures 05 and 07. This is our main original result. | Pushkar |
-| 0:20 to 0:26 | People: hubs, topic drift, abandoned games | Figures 08, 09, 10, 14. Demo: *Topic drift* chart for a human path against greedy. | Dilksh |
-| 0:26 to 0:28 | Surprising links and topical diameter | Figures 11, 12, 13 and one or two rows of the tables [9, 10]. | Lakshya |
-| 0:28 to 0:30 | What is ours, limits, tools used | Notebook section 12. Let someone from the audience pick a pair, or play one in *Play it yourself*. | Pushkar |
+| Time | Part | Slides | What to show | Speaker |
+|---|---|---|---|---|
+| 0:00 to 0:07 | The question, Kleinberg warm-up, what we built | 1 to 4 | Demo, *Navigator race*, pair **Brain → Telephone**: "1,040 people finished this pair, 1,004 gave up." Then *Small-world lab* at α = 0, 2, 4 and figure 01. Then the three notions of closeness and the navigators. | Lakshya |
+| 0:07 to 0:15 | Path length and the overlay | 5 to 8 | Figures 02, 03. Demo: tick each navigator on and off, then the overlay slider on a slow pair. Figures 05 and 07; the semantic lattice is our main original result. | Kalpit |
+| 0:15 to 0:22 | People: hubs, topic drift, abandoned games | 9 to 11 | Figures 08, 10, 14. Demo: *Topic drift* chart for a human path against greedy. | Pushkar |
+| 0:22 to 0:30 | Surprising links, topical diameter, wrap-up, tools | 12 to 14 | Figure 13 and a row or two of the tables. What is ours, limits, declaration. Then let the audience pick a pair, or play one in *Play it yourself*. | Dilksh |
+
+Each speaker has about seven and a half minutes.
 
 The split is a proposal: swap parts as you like, and update `docs/slides.html` to match. The slides are `docs/slides.html` (arrow keys to move, F for full screen).
 
