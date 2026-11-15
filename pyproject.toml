@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wikinav"
+version = "1.0.0"
+description = "Navigating Wikipedia with local information - AIM608 Networks and Semantics mini project 1"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy", "scipy", "pandas", "networkx", "matplotlib", "scikit-learn",
+    "sentence-transformers", "gensim", "node2vec", "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "nbformat", "nbconvert", "ipykernel", "jupytext"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# raw dataset (45 MB, re-downloaded by scripts/01_prepare.py) and derived caches
+data/
+cache/
