@@ -21,6 +21,7 @@ whether extra long-range links help in the way Kleinberg's small-world model pre
 | `scripts/` | The three steps of the pipeline (prepare, run notebook, build demo). |
 | `tests/` | 17 unit tests for the code every reported number depends on. |
 | `results/` | Tables (CSV), headline numbers (`summary.json`) and figures (`figures/`). |
+| `docs/slides.html` | **The slides** (14, one speaker named on each). Open in a browser: arrow keys to move, F for full screen, print to PDF if needed. |
 | `docs/presentation_guide.md` | Running order for the 30-minute presentation, a demo script and likely questions. |
 
 ## The demo

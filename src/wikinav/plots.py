@@ -200,8 +200,12 @@ def hubs(df, save=None, n_labels=14):
     ax.text(hi * 0.5, hi * 0.72, "people = shortest paths", rotation=38, fontsize=9, color=INK, ha="right")
     pick = list(df.nlargest(4, "human_traffic").index) + list(df[df.expected_share > 0.004].nlargest(4, "over_use").index)
     under = df[df.expected_share > 0.004].nsmallest(5, "over_use").index
-    for i in dict.fromkeys(pick + list(under)):
-        ax.annotate(df.article[i], (x[i], y[i]), xytext=(4, 3), textcoords="offset points", fontsize=8.5, color=INK)
+    chosen = sorted(dict.fromkeys(pick + list(under)), key=lambda i: -y[i])
+    for rank, i in enumerate(chosen):
+        # labels alternate right / left of the dot so that neighbours do not collide
+        right = rank % 2 == 0
+        ax.annotate(df.article[i], (x[i], y[i]), xytext=(6 if right else -4, -5 if right else 8), textcoords="offset points",
+                    ha="left" if right else "right", va="center", fontsize=8.5, color=INK)
         ax.scatter([x[i]], [y[i]], s=22, color=C[1], zorder=4, edgecolors=SURFACE, linewidths=0.8)
     ax.set_xscale("log")
     ax.set_yscale("log")
