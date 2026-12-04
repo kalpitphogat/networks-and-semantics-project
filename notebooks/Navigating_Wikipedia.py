@@ -884,7 +884,7 @@ display(pd.DataFrame(SUMMARY["headline"]))
 # ### Tools we used (declaration)
 #
 # * **GenAI:** Claude (Anthropic), through Claude Code, was used to write and refactor code, to build the browser
-#   demo and to draft the documentation. The experimental design, the choice of what to measure and the
+#   demo and to draft the documentation and slides. The experimental design, the choice of what to measure and the
 #   interpretation of the results were reviewed and are owned by the group.
 # * **Libraries:** numpy, scipy, pandas, networkx, matplotlib, scikit-learn (t-SNE, PCA), sentence-transformers
 #   (model `all-MiniLM-L6-v2`), node2vec, gensim, PyTorch, pytest, jupytext, nbconvert.

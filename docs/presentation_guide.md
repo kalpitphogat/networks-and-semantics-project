@@ -1,26 +1,57 @@
 # Presentation guide
 
-A 30-minute plan for four speakers, a script for the live demo, and the questions we should expect.
-Every number here comes from `notebooks/Navigating_Wikipedia.ipynb`; the section is given in brackets.
+A 30-minute plan for four speakers with equal parts, how to run the slides and the live demo, and the questions we
+should expect. Every number comes from `notebooks/Navigating_Wikipedia.ipynb`; the section is given in brackets.
 
-## Running order (30 minutes)
+## Running order (30 minutes, four equal parts)
 
-| Time | Part | Slides | What to show | Speaker |
+18 slides: a title slide, **four content slides per person**, and a closing slide. Each person also has two live
+demo moments. The title and the closing slide belong to everyone (Lakshya opens, Dilksh closes).
+
+| Time | Speaker | Slides | Part | Live demo (press D on the slide) |
 |---|---|---|---|---|
-| 0:00 to 0:07 | The question, Kleinberg warm-up, what we built | 1 to 4 | Demo, *Navigator race*, pair **Brain → Telephone**: "1,040 people finished this pair, 1,004 gave up." Then *Small-world lab* at α = 0, 2, 4 and figure 01. Then the three notions of closeness and the navigators. | Lakshya |
-| 0:07 to 0:15 | Path length and the overlay | 5 to 8 | Figures 02, 03. Demo: tick each navigator on and off, then the overlay slider on a slow pair. Figures 05 and 07; the semantic lattice is our main original result. | Kalpit |
-| 0:15 to 0:22 | People: hubs, topic drift, abandoned games | 9 to 11 | Figures 08, 10, 14. Demo: *Topic drift* chart for a human path against greedy. | Pushkar |
-| 0:22 to 0:30 | Surprising links, topical diameter, wrap-up, tools | 12 to 14 | Figure 13 and a row or two of the tables. What is ours, limits, declaration. Then let the audience pick a pair, or play one in *Play it yourself*. | Dilksh |
+| 0:00 to 0:01 | Lakshya opens | 1 | Title, who presents what | |
+| 0:01 to 0:08 | **1. Lakshya** | 2 to 5 | The question and the data; Kleinberg's model; our lattice simulation; the navigators we built | Brain → Telephone (shortest path and people); Small-world lab at α = 0, 4, 2 |
+| 0:08 to 0:15 | **2. Kalpit** | 6 to 9 | Path length on random pairs; against people; overlay on Wikipedia; Kleinberg rebuilt in meaning-space (our main result) | Race of people against the navigators; overlay slider on *Eric Clapton → Europium* |
+| 0:15 to 0:22 | **3. Pushkar** | 10 to 13 | Hubs and expected traffic; topic drift; the text + hubs navigator; completed and abandoned games | Topic drift chart; what the 1,004 who gave up on Brain → Telephone did |
+| 0:22 to 0:29 | **4. Dilksh** | 14 to 17 | Surprising links; topical diameter; checks and limits; conclusions | *Cricket → Black hole*; *Scheme programming language → Rio Tinto Group* |
+| 0:29 to 0:30 | Dilksh closes | 18 | Thank you, tools declaration, questions | Audience picks two topics, or plays a pair |
 
-Each speaker has about seven and a half minutes.
+Each part is 7 minutes. The footer of every slide shows a timer for the current speaker (it turns red after 7:00).
 
-The split is a proposal: swap parts as you like, and update `docs/slides.html` to match. The slides are `docs/slides.html` (arrow keys to move, F for full screen).
+Each member should be able to answer questions on their own part **and** explain how greedy routing works. The
+speaker notes of every slide (key N in the HTML deck, the notes pane in PowerPoint) say what to say and answer the
+likely questions for that slide.
 
-Each member should be able to answer questions on their own part **and** explain how greedy routing works.
+## Running the slides
 
-## Demo script
+**`docs/slides.html`**, the deck to present from. Double-click it; it runs in any browser, offline, at any screen
+size (16:9, scaled to fit).
 
-Open `demo/index.html` (double-click; no server needed). Use the *Light / dark* button to suit the projector.
+| Key | What it does |
+|---|---|
+| → / Space / Page Down (clicker) | next slide |
+| ← / Page Up | previous slide |
+| **D** | open the live demo for this slide, already set to the right pair and settings; D or Esc again goes back to the slide |
+| N | speaker notes for this slide (for rehearsal) |
+| F | full screen |
+| 0 | reset the speaker timers |
+
+In the live demo, → or Page Down closes it and moves to the next slide, so a clicker keeps working.
+`slides.html?live#7` opens slide 7 with its demo already open.
+
+**`docs/slides.pptx`**, the same 18 slides for PowerPoint or Google Slides, with the speaker notes. Use it if the
+classroom PC must run PowerPoint, or to print. The live demo then runs from `demo/index.html` in a browser (press
+**P** there for presenter mode); each slide's demo is named on the slide.
+
+Both files are generated from `scripts/slides_content.py` by `python scripts/04_build_slides.py`. To change a slide,
+edit the content file and rebuild; do not edit the generated files.
+
+## The demo on its own
+
+Open `demo/index.html` (double-click; no server needed) and press **P** for presenter mode: large type, everything on
+one screen. Keys: **Space** race (the ticked routes advance click by click and the finishing order is shown),
+**R** random pair, **H** a pair people played, **1 to 4** tabs, **T** light/dark.
 
 1. **Navigator race.** The page opens on *Brain → Telephone*.
    * Point at the summary line: 3 clicks at best, text similarity 0.12, 1,040 completed and 1,004 abandoned games.
@@ -29,18 +60,17 @@ Open `demo/index.html` (double-click; no server needed). Use the *Light / dark* 
      1,040 people who finished went that way, although they include the fastest games". (Do not say that nobody went
      that way: of the 17 three-click games, the fastest anyone played, 7 are *Brain → Algorithm → Computer →
      Telephone* and 8 are *Brain → Psychology → 19th century → Telephone*.)
+   * Press Space: the race. People finish first (4 clicks), text + hubs second (5), greedy-text third (7).
    * Tick *Random walk*: not reached in 100 clicks.
-   * Look at the map: each ticked route is drawn on top of the articles, in the colour of its card.
-   * Look at the *Topic drift* chart: similarity to the target for each ticked route.
-2. **Give the audience the choice.** Press *Random pair*, or type the two examples from the brief
-   (*Mahatma Gandhi → Photosynthesis*, *Cricket → Black hole*; both are in the *Examples* list). For human paths,
-   press *Pair people played* (key H).
-3. **Overlay.** Find a pair where greedy-text is slow (press *Random pair* until it needs 10 clicks or more). Set
-   k = 8 and move α from 0 to 3. At α = 0 the overlay link, if used at all, is a wild jump. At α = 2 or 3 the overlay
-   links are near neighbours in meaning and the route usually shortens. Overlay hops are drawn dashed and labelled.
-4. **Small-world lab.** Set α = 0 and press *Route a random pair* a few times: long jumps, but aimless. Set α = 4:
-   no useful jumps, the route crawls along the grid. Set α = 2: jumps of every length, long ones first and short
-   ones last. Tick *Show every long-range link* to see the three link distributions. Then press *Run experiment* for
+2. **Give the audience the choice.** Type two articles and press Enter, then Space; or press *Random pair* (R), or
+   pick the two examples from the brief (*Mahatma Gandhi → Photosynthesis*, *Cricket → Black hole*) in *Examples*.
+   For a pair with human games, press *Pair people played* (H).
+3. **Overlay.** *Eric Clapton → Europium* with k = 8: greedy-text needs 22 clicks; with the overlay at α = 0 still 22;
+   move α to 3 and it needs 6, through two overlay links between neighbouring chemical elements. Overlay hops are drawn
+   dashed and labelled. One pair is an illustration; the figure on the slide is the average over 1,500 pairs.
+4. **Small-world lab.** Set α = 0 and press *Route a random pair* (Space) a few times: long jumps, but aimless. Set
+   α = 4: no useful jumps, the route crawls along the grid. Set α = 2: jumps of every length, long ones first and
+   short ones last. Tick *Show every long-range link* to see the link distributions. Then press *Run experiment* for
    n = 100, 300 and 1000 and watch the minimum deepen and move right.
 5. **Play it yourself.** Let a volunteer play one pair; the table at the end compares them with the navigators and
    with everyone who played that pair.

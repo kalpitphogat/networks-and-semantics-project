@@ -762,7 +762,7 @@ if (EMBED) document.documentElement.classList.add("embed");
 const TABS = ["race", "play", "lattice", "findings"];
 document.addEventListener("keydown", (e) => {
   const t = e.target, typing = (t.tagName === "INPUT" && !["checkbox", "range", "button"].includes(t.type)) || t.tagName === "SELECT" || t.tagName === "TEXTAREA";
-  if (EMBED && (["PageDown", "PageUp"].includes(e.key) || (!typing && t.type !== "range" && ["ArrowRight", "ArrowLeft", "Escape"].includes(e.key)))) {
+  if (EMBED && (["PageDown", "PageUp"].includes(e.key) || (!typing && t.type !== "range" && ["ArrowRight", "ArrowLeft", "Escape", "d", "D"].includes(e.key)))) {
     parent.postMessage({ type: "deck-key", key: e.key }, "*"); e.preventDefault(); return;      // the slides move on
   }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -795,7 +795,13 @@ function applyScene(sc) {
   if (sc.tab) showTab(sc.tab);
   if (sc.tab === "lattice" && (sc.ln || sc.la !== undefined)) $("lRoute").click();
   if (sc.tab === "play") playStart(state.s, state.t);
-  requestAnimationFrame(() => { redrawAll(); if (sc.race && +sc.race) setTimeout(race, 300); });
+  requestAnimationFrame(() => {
+    redrawAll();
+    const col = $("routes").parentElement;
+    if (sc.focus === "drift" || sc.focus === "humans") (sc.focus === "drift" ? driftCard : $("humans")).scrollIntoView({ block: "start" });
+    else if (sc.tab === "race") col.scrollTop = 0;
+    if (sc.race && +sc.race) setTimeout(race, 300);
+  });
 }
 /* Canvases redraw whenever their box changes (presenter mode, theme, window, a tab becoming visible). */
 let roTimer;
@@ -811,7 +817,7 @@ setPair(...W.examples[2]);
 if (params.has("stage") || EMBED) setStage(true);
 {
   const sc = {};
-  for (const key of ["tab", "s", "t", "show", "ov", "k", "mode", "a", "ln", "la", "race"]) if (params.has(key)) sc[key] = params.get(key);
+  for (const key of ["tab", "s", "t", "show", "ov", "k", "mode", "a", "ln", "la", "race", "focus"]) if (params.has(key)) sc[key] = params.get(key);
   if (Object.keys(sc).length) applyScene(sc);
 }
 if (EMBED) parent.postMessage({ type: "demo-ready" }, "*");

@@ -18,18 +18,21 @@ whether extra long-range links help in the way Kleinberg's small-world model pre
 | `notebooks/Navigating_Wikipedia.py` | The same notebook as a plain Python file (jupytext), easier to read and diff. |
 | `demo/index.html` | **The interactive demo.** Open it in a browser; no server or install needed. |
 | `src/wikinav/` | The library: data loading, embeddings, navigators, graph algorithms, experiments, plots. |
-| `scripts/` | The three steps of the pipeline (prepare, run notebook, build demo). |
+| `scripts/` | The pipeline (prepare, run notebook, build demo) and the slide builder. |
 | `tests/` | 17 unit tests for the code every reported number depends on. |
 | `results/` | Tables (CSV), headline numbers (`summary.json`) and figures (`figures/`). |
-| `docs/slides.html` | **The slides** (14, one speaker named on each). Open in a browser: arrow keys to move, F for full screen, print to PDF if needed. |
-| `docs/presentation_guide.md` | Running order for the 30-minute presentation, a demo script and likely questions. |
+| `docs/slides.html` | **The slides** to present from: 18 slides, four per speaker, the live demo built in (key D), speaker notes (key N), a timer per speaker. Open in a browser. |
+| `docs/slides.pptx` | The same slides for PowerPoint or Google Slides, with speaker notes. |
+| `docs/presentation_guide.md` | Running order of the 30-minute presentation, how to run slides and demo, likely questions. |
 
 ## The demo
 
-Open `demo/index.html` by double-clicking it. Everything runs in the browser.
+Open `demo/index.html` by double-clicking it. Everything runs in the browser. Press **P** (or the *Present* button)
+for presenter mode: large type, everything on one screen. Keys: **Space** race, **R** random pair, **H** a pair people
+played, **1 to 4** tabs, **T** light/dark.
 
-* **Navigator race.** Pick two articles (or a random pair, or a pair people played). The page shows the path found
-  by each approach side by side, the human paths for the same pair (completed and abandoned games separately), all
+* **Navigator race.** Pick two articles (or a random pair, or a pair people played). *Race* replays the ticked routes
+  click by click on the map and shows the finishing order. The page shows the path found by each approach side by side, the human paths for the same pair (completed and abandoned games separately), all
   routes drawn on a map of the 4,604 articles, and how each route's topic drifts towards the target. The long-range
   overlay has live controls for the number of links, α and the kind of distance.
 * **Play it yourself.** Play a game and see your path next to the navigators and other players.
@@ -145,6 +148,7 @@ pip install -e ".[dev]"
 python scripts/01_prepare.py       # download, embeddings, distances, 2-D map     (about 10 minutes on a laptop CPU)
 python scripts/02_run_notebook.py  # run every experiment, write results/          (about 10 minutes; --fresh: 25)
 python scripts/03_build_demo.py    # export demo/data/ for the browser demo
+python scripts/04_build_slides.py  # docs/slides.html and docs/slides.pptx from scripts/slides_content.py
 python -m pytest                   # 17 tests
 ```
 
@@ -157,11 +161,11 @@ passed 160 of 160 checks.
 ## Tools and sources (declaration)
 
 * **GenAI.** Claude (Anthropic), through Claude Code, was used to write and refactor the code, to build the browser
-  demo and to draft the documentation. The group reviewed the experimental design and the interpretation of the
-  results and is responsible for them.
+  demo and to draft the documentation and slides. The group reviewed the experimental design and the interpretation
+  of the results and is responsible for them.
 * **Dataset.** [Wikispeedia](https://snap.stanford.edu/data/wikispeedia.html), Stanford SNAP.
 * **Libraries.** numpy, scipy, pandas, networkx, matplotlib, scikit-learn, sentence-transformers (model
-  `all-MiniLM-L6-v2`), node2vec, gensim, PyTorch, pytest, jupytext, nbconvert.
+  `all-MiniLM-L6-v2`), node2vec, gensim, PyTorch, pytest, jupytext, nbconvert, python-pptx.
 * **Papers.**
   * R. West, J. Pineau, D. Precup. *Wikispeedia: an online game for inferring semantic distances between concepts.* IJCAI 2009.
   * R. West, J. Leskovec. *Human wayfinding in information networks.* WWW 2012.

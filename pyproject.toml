@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "nbformat", "nbconvert", "ipykernel", "jupytext"]
+dev = ["pytest", "nbformat", "nbconvert", "ipykernel", "jupytext", "python-pptx"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
