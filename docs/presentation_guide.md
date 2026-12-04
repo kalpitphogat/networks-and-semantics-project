@@ -6,11 +6,11 @@ should expect. Every number comes from `notebooks/Navigating_Wikipedia.ipynb`; t
 ## Running order (Saturday 5 December, 13:00 to 13:40, R102)
 
 40 minutes: **25 to present and demo, 15 for questions**. Set up in the five minutes before (12:55). The order follows
-the course brief: problem, network setup, network analysis, method and demo, findings, own contribution, limitations,
-contributions, tools.
+the course brief: problem, network setup, network analysis, method and demo, findings, own contribution, limitations, tools.
 
-19 slides: a title slide, **four slides per person**, a contributions slide and a tools slide. Each person has one
-live demo. Lakshya opens, Dilksh closes.
+19 slides: a title slide, four slides per person, a tools-and-references slide and a closing slide. Speaker
+names and demo cues are not shown on the slides; this table and the speaker notes (key N) say who presents
+what and when to press D. Lakshya opens, Dilksh closes.
 
 | Time | Speaker | Slides | Part | Live demo (press D on the slide) |
 |---|---|---|---|---|
@@ -19,13 +19,10 @@ live demo. Lakshya opens, Dilksh closes.
 | 6:30 to 12:30 | **2. Kalpit** | 6 to 9 | Network analysis: degree distribution; small world (paths, diameter, clustering, random walk); centrality and hubs; robustness and communities | Shortest path against a random walk |
 | 12:30 to 18:30 | **3. Pushkar** | 10 to 13 | The method (navigators); results on random pairs; against people; abandoned games | Race: people against the navigators, then an audience pair |
 | 18:30 to 24:30 | **4. Dilksh** | 14 to 17 | Findings: topic drift, the overlay; our own contribution (Kleinberg in meaning-space); limitations and next steps | Topic drift chart |
-| 24:30 to 25:00 | Dilksh closes | 18, 19 | Contributions table; tools and citations; questions | Audience pair, if time |
+| 24:30 to 25:00 | Dilksh closes | 18, 19 | Tools and references; questions | Audience pair, if time (D on slide 19) |
 
-Each part is about 6 minutes; the footer timer turns red after 6:00. The professor may ask anyone about any part, so
+Each part is about 6 minutes; the speaker notes (key N) show how many minutes the current speaker has used. The professor may ask anyone about any part, so
 everyone should read all the speaker notes, not only their own.
-
-**Before Saturday:** fill in who did what in `CONTRIB` in `scripts/slides_content.py` and rebuild
-(`python scripts/04_build_slides.py`); slide 18 says "(to fill in)" until then.
 
 ## Running the slides
 
@@ -37,14 +34,13 @@ size (16:9, scaled to fit).
 | → / Space / Page Down (clicker) | next slide |
 | ← / Page Up | previous slide |
 | **D** | open the live demo for this slide, already set to the right pair and settings; D or Esc again goes back to the slide |
-| N | speaker notes for this slide (for rehearsal) |
+| N | speaker notes, the demo instruction and the speaker's time (for the presenter) |
 | F | full screen |
-| 0 | reset the speaker timers |
 
 In the live demo, → or Page Down closes it and moves to the next slide, so a clicker keeps working.
 `slides.html?live#7` opens slide 7 with its demo already open.
 
-**`docs/slides.pptx`**, the same 18 slides for PowerPoint or Google Slides, with the speaker notes. Use it if the
+**`docs/slides.pptx`**, the same 19 slides for PowerPoint or Google Slides, with the speaker notes. Use it if the
 classroom PC must run PowerPoint, or to print. The live demo then runs from `demo/index.html` in a browser (press
 **P** there for presenter mode); each slide's demo is named on the slide.
 

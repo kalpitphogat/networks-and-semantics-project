@@ -21,7 +21,7 @@ whether extra long-range links help in the way Kleinberg's small-world model pre
 | `scripts/` | The pipeline (prepare, run notebook, build demo) and the slide builder. |
 | `tests/` | 17 unit tests for the code every reported number depends on. |
 | `results/` | Tables (CSV), headline numbers (`summary.json`) and figures (`figures/`). |
-| `docs/slides.html` | **The slides** to present from: 19 slides, four per speaker, the live demo built in (key D), speaker notes (key N), a timer per speaker. Open in a browser. |
+| `docs/slides.html` | **The slides** to present from: 19 slides, four per speaker, the live demo built in (key D), speaker notes (key N). Open in a browser. |
 | `docs/slides.pptx` | The same slides for PowerPoint or Google Slides, with speaker notes. |
 | `docs/presentation_guide.md` | Running order of the 30-minute presentation, how to run slides and demo, likely questions. |
 
