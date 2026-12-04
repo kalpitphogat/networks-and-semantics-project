@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from slides_content import MEMBERS, MINUTES_PER_PART, ORDER, PARTS, SLIDES  # noqa: E402
+from slides_content import CONTRIB, MEMBERS, MINUTES_PER_PART, ORDER, PARTS, SLIDES  # noqa: E402
 
 DOCS = ROOT / "docs"
 INK, INK2, MUTED, RULE, NAVY, NAVY2 = "14171F", "454B57", "838994", "E3E5EA", "0F1B2D", "1A2A42"
@@ -105,8 +105,11 @@ def html_slide(n: int, s: dict) -> str:
                 f'<div class="kicker">{h(s["kicker"])}</div><h1>{h(s["title"])}</h1>{demo}'
                 f'<div class="cols">{cols}</div><div class="foot"><span></span><span>{n} / {total}</span></div></section>')
 
-    kick = (f'<div class="kicker"><span class="who" style="--m:{color}"><i></i>{html.escape(MEMBERS[who][0])}</span>'
-            f'<span class="sep">Part {part_no(who)}</span><span class="sep">{h(s["kicker"])}</span></div>')
+    if who in MEMBERS:
+        kick = (f'<div class="kicker"><span class="who" style="--m:{color}"><i></i>{html.escape(MEMBERS[who][0])}</span>'
+                f'<span class="sep">Part {part_no(who)}</span><span class="sep">{h(s["kicker"])}</span></div>')
+    else:
+        kick = f'<div class="kicker">{h(s["kicker"])}</div>'
     bl = lambda items: "<ul>" + "".join(f"<li>{h(b)}</li>" for b in items) + "</ul>"  # noqa: E731
     img = lambda: f'<img src="{html_src(s["fig"])}" alt="{html.escape(s.get("fig_alt", ""))}">'  # noqa: E731
     if kind == "fig" and wide(s):
@@ -117,11 +120,11 @@ def html_slide(n: int, s: dict) -> str:
         body = f'<div class="body side"><div class="text">{bl(s["bullets"])}</div><div class="figbox">{img()}</div></div>'
     elif kind == "statsfig":
         tiles = "".join(f'<div class="stat"><b>{h(v)}</b><span>{h(l)}</span></div>' for v, l in s["stats"])
-        body = (f'<div class="body statsfig"><div class="stats">{tiles}</div>'
+        body = (f'<div class="body statsfig"><div class="stats" style="--n:{len(s["stats"])}">{tiles}</div>'
                 f'<div class="side"><div class="text">{bl(s["bullets"])}</div><div class="figbox">{img()}</div></div></div>')
     elif kind == "stats":
         tiles = "".join(f'<div class="stat"><b>{h(v)}</b><span>{h(l)}</span></div>' for v, l in s["stats"])
-        body = f'<div class="body stacked"><div class="stats">{tiles}</div><div class="text">{bl(s["bullets"])}</div></div>'
+        body = f'<div class="body stacked"><div class="stats" style="--n:{len(s["stats"])}">{tiles}</div><div class="text">{bl(s["bullets"])}</div></div>'
     elif kind == "table":
         t = s["table"]
         num = lambda j: ' class="n"' if j > 0 and len(t["head"]) == 3 and t["head"][1] == "reached" else ""  # noqa: E731
@@ -129,6 +132,12 @@ def html_slide(n: int, s: dict) -> str:
                        for i, r in enumerate(t["rows"]))
         head = "".join(f"<th{num(j)}>{h(c)}</th>" for j, c in enumerate(t["head"]))
         body = f'<div class="body side tbl"><div><table><tr>{head}</tr>{rows}</table></div><div class="text">{bl(s["bullets"])}</div></div>'
+    elif kind == "contrib":
+        rows = "".join(
+            f'<tr><td><span class="mdot" style="background:#{MEMBERS[k][2]}"></span>{html.escape(MEMBERS[k][0])}</td>'
+            f'<td>{part_no(k)}. {html.escape(PARTS[k])} <span class="sl">(slides {slide_range(k)[0]}&ndash;{slide_range(k)[1]})</span></td>'
+            f'<td>{h(CONTRIB[k])}</td></tr>' for k in ORDER)
+        body = f'<div class="body"><table class="contrib"><tr><th>Member</th><th>Presents</th><th>Contributed</th></tr>{rows}</table></div>'
     elif kind == "two":
         body = '<div class="body cols2">' + "".join(f'<div class="text"><h3>{h(t)}</h3>{bl(ps)}</div>' for t, ps in s["cols"]) + "</div>"
     else:
@@ -155,8 +164,8 @@ h1 { margin: 0; font-size: 84px; letter-spacing: -.025em; line-height: 1.05; }
 h2 { margin: 14px 0 0; font-size: 44px; line-height: 1.14; letter-spacing: -.015em; max-width: 1450px; }
 h3 { margin: 0 0 14px; font-size: 24px; color: var(--m, #fff); }
 .body { flex: 1; min-height: 0; margin: 30px 0 18px; }
-ul { margin: 0; padding-left: 1.05em; display: grid; gap: 15px; }
-li { font-size: 25px; line-height: 1.36; color: var(--ink2); }
+ul { margin: 0; padding-left: 1.05em; display: grid; gap: 22px; }
+li { font-size: 29px; line-height: 1.36; color: var(--ink2); }
 li::marker { color: var(--m); }
 b { color: var(--ink); font-weight: 700; }
 sup { font-size: .62em; line-height: 0; }
@@ -167,21 +176,24 @@ sup { font-size: .62em; line-height: 0; }
 .widefig { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 26px; }
 .widefig .figbox img { max-height: 380px; }
 .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-.twocol li, .cols2 li { font-size: 23.5px; }
+.twocol li, .cols2 li { font-size: 27px; }
 .statsfig { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 24px; }
 .statsfig .side { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.stats { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 20px; }
 .stat { background: color-mix(in srgb, var(--m) 8%, white); border-radius: 14px; padding: 18px 22px; }
 .stat b { display: block; font-size: 44px; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); }
 .stat span { font-size: 19px; color: var(--ink2); }
 .stacked { display: grid; grid-template-rows: auto 1fr; gap: 34px; }
-.stacked .stat b { font-size: 40px; }
-table { border-collapse: collapse; width: 100%; font-size: 22px; }
+.stacked .stat b { font-size: 46px; }
+table { border-collapse: collapse; width: 100%; font-size: 25px; }
 th { text-align: left; color: var(--muted); font-weight: 600; font-size: 18px; padding: 8px 12px; border-bottom: 2px solid var(--rule); }
 td { padding: 11px 12px; border-bottom: 1px solid var(--rule); color: var(--ink2); vertical-align: top; }
 td:first-child { color: var(--ink); font-weight: 600; }
 .n { text-align: right; font-variant-numeric: tabular-nums; }
 tr.hi td { background: color-mix(in srgb, var(--m) 10%, white); color: var(--ink); font-weight: 700; }
+table.contrib td { padding: 22px 14px; font-size: 27px; }
+.mdot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 12px; }
+.sl { color: var(--muted); font-size: .8em; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-content: start; }
 .cols2 .text { background: #f6f7f9; border-radius: 16px; padding: 28px 32px; }
 .foot { margin-top: auto; height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 17px; border-top: 1px solid var(--rule); }
@@ -221,6 +233,8 @@ tr.hi td { background: color-mix(in srgb, var(--m) 10%, white); color: var(--ink
 #live .bar .rec { width: 10px; height: 10px; border-radius: 50%; background: #e34948; box-shadow: 0 0 0 4px rgba(227,73,72,.25); }
 #live .bar .who { font-weight: 700; }
 #live .bar .hint { margin-left: auto; color: #9fb0c8; font-size: 14px; }
+#live .bar .do { background: #ffd65c; color: #14171f; font-weight: 700; border-radius: 6px; padding: 4px 12px; }
+#live .bar .do:empty { display: none; }
 #live .bar button { font: inherit; font-size: 14px; color: #fff; background: #22344f; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
 #live iframe { flex: 1; border: 0; width: 100%; background: #fff; }
 #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; background: rgba(15,27,45,.96); color: #e8eef7;
@@ -238,7 +252,7 @@ tr.hi td { background: color-mix(in srgb, var(--m) 10%, white); color: var(--ink
 """
 
 JS = """
-const slides = [...document.querySelectorAll(".slide")], META = __META__, PART_SEC = __MIN__ * 60;
+const slides = [...document.querySelectorAll(".slide")], META = __META__, TOTAL_MIN = __TOTAL__;
 const deck = document.getElementById("deck"), live = document.getElementById("live"), frame = document.getElementById("demo");
 const notes = document.getElementById("notes");
 let i = Math.min(Math.max((parseInt(location.hash.slice(1)) || 1) - 1, 0), slides.length - 1);
@@ -263,8 +277,9 @@ function tick() {
   const who = META[i].who, t0 = who === "All" ? started : partStart[who];
   if (!t0) { el.textContent = ""; return; }
   const sec = Math.floor((Date.now() - t0) / 1000), mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, "0");
-  el.textContent = `${who} ${mm}:${ss} / ${__MIN__}:00`;
-  el.classList.toggle("over", sec > PART_SEC);
+  const lim = who === "All" ? TOTAL_MIN : __MIN__;
+  el.textContent = `${who === "All" ? "Total" : who} ${mm}:${ss} / ${lim}:00`;
+  el.classList.toggle("over", sec > lim * 60);
 }
 setInterval(tick, 1000);
 function renderNotes() {
@@ -280,6 +295,7 @@ function openLive(k = i) {
   const m = META[k]; if (!m.demo) return;
   live.querySelector(".who").textContent = m.who === "All" ? "Everyone" : m.who;
   live.querySelector(".label").textContent = m.demo.label;
+  live.querySelector(".do").textContent = m.demo.do || "";
   live.classList.add("on"); send(m.demo.scene); frame.focus();
 }
 function closeLive() { live.classList.remove("on"); window.focus(); }
@@ -323,7 +339,7 @@ if (new URLSearchParams(location.search).has("live")) openLive();   // slides.ht
 def build_html() -> str:
     meta = [{"who": s["who"], "notes": s.get("notes", "").strip(), "demo": s.get("demo")} for s in SLIDES]
     body = "\n".join(html_slide(n, s) for n, s in enumerate(SLIDES, 1))
-    js = JS.replace("__META__", json.dumps(meta, ensure_ascii=False)).replace("__MIN__", str(MINUTES_PER_PART))
+    js = JS.replace("__META__", json.dumps(meta, ensure_ascii=False)).replace("__MIN__", str(MINUTES_PER_PART)).replace("__TOTAL__", str(MINUTES_PER_PART * len(ORDER) + 1))
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -337,8 +353,8 @@ def build_html() -> str:
 <div id="deck">
 {body}
 </div>
-<div id="live"><div class="bar"><span class="rec"></span><span>LIVE DEMO</span><span class="who"></span><span class="label"></span>
-<span class="hint">Esc or D: back to the slides &middot; &rarr; next slide</span><button id="back">Back to slides</button></div>
+<div id="live"><div class="bar"><span class="rec"></span><span>LIVE DEMO</span><span class="who"></span><span class="label"></span><span class="do"></span>
+<span class="hint">Esc: back</span><button id="back">Back to slides</button></div>
 <iframe id="demo" src="../demo/index.html?embed" title="Live demo"></iframe></div>
 <div id="notes"></div>
 <div id="help">&larr; &rarr; move &middot; D live demo &middot; N notes &middot; F full screen &middot; 0 reset timers</div>
@@ -424,10 +440,10 @@ def build_pptx(path: Path) -> None:
         pic.line.color.rgb = rgb(RULE); pic.line.width = Pt(0.75)
         return pic
 
-    def demo_pill(slide, s, color, x_right, y, dark=False):
+    def demo_pill(slide, s, color, x_right, y, dark=False, x_left=None):
         label = "▶  LIVE DEMO  ·  " + s["demo"]["label"]
         w = min(6.3, 0.105 * len(label) + 0.5)
-        sh = box(slide, x_right - w, y, w, 0.42, NAVY2 if dark else tint(color, 0.09), radius=0.5,
+        sh = box(slide, x_left if x_left is not None else x_right - w, y, w, 0.42, NAVY2 if dark else tint(color, 0.09), radius=0.5,
                  line_color=None if dark else tint(color, 0.45), name="Live demo cue")
         tf = sh.text_frame; tf.margin_left = tf.margin_right = Inches(0.12); tf.margin_top = tf.margin_bottom = 0
         tf.vertical_anchor = MSO_ANCHOR.MIDDLE; tf.word_wrap = False
@@ -469,7 +485,7 @@ def build_pptx(path: Path) -> None:
             text(slide, 0.9, 0.75, 11.5, 0.4, [s["kicker"]], size=15, color="9FB0C8", bold=True)
             text(slide, 0.9, 1.15, 11.6, 1.2, [s["title"]], size=34, color="FFFFFF", bold=True, name="Title")
             if s.get("demo"):
-                demo_pill(slide, s, color, 0.9 + 6.3, 2.55, dark=True)
+                demo_pill(slide, s, color, 0, 2.55, dark=True, x_left=0.9)
             for j, (head, paras) in enumerate(s["cols"]):
                 x = 0.9 + j * 6.0
                 text(slide, x, 3.35, 5.6, 0.35, [head.upper()], size=12.5, color="9FB0C8", bold=True)
@@ -481,7 +497,9 @@ def build_pptx(path: Path) -> None:
         kick = slide.shapes.add_textbox(Inches(0.6), Inches(0.42), Inches(6.4), Inches(0.4)); kick.name = "Kicker"
         tf = kick.text_frame; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0; tf.vertical_anchor = MSO_ANCHOR.MIDDLE
         p = tf.paragraphs[0]
-        for t, c, b in [("●  ", color, True), (MEMBERS[who][0], color, True), (f"   ·   Part {part_no(who)}   ·   ", MUTED, False), (s["kicker"], MUTED, True)]:
+        parts_ = ([("●  ", color, True), (MEMBERS[who][0], color, True), (f"   ·   Part {part_no(who)}   ·   ", MUTED, False), (s["kicker"], MUTED, True)]
+                  if who in MEMBERS else [(s["kicker"], MUTED, True)])
+        for t, c, b in parts_:
             r = p.add_run(); r.text = t; r.font.size = Pt(13); r.font.bold = b; r.font.name = FONT; r.font.color.rgb = rgb(c)
         if s.get("demo"):
             demo_pill(slide, s, color, 12.73, 0.41)
@@ -493,27 +511,27 @@ def build_pptx(path: Path) -> None:
             fh = 2.9 if half <= 2 else 2.35
             picture(slide, s["fig"], 0.6, y0, 12.1, fh)
             for j, part in enumerate([s["bullets"][:half], s["bullets"][half:]]):
-                text(slide, 0.6 + j * 6.25, y0 + fh + 0.3, 5.85, y1 - y0 - fh - 0.3, part, size=15.5, bullets=color, after=6)
+                text(slide, 0.6 + j * 6.25, y0 + fh + 0.3, 5.85, y1 - y0 - fh - 0.3, part, size=17, bullets=color, after=6)
         elif kind == "fig":
-            text(slide, 0.6, y0 + 0.05, 4.75, y1 - y0, s["bullets"], size=16, bullets=color, after=9)
+            text(slide, 0.6, y0 + 0.05, 4.75, y1 - y0, s["bullets"], size=19, bullets=color, after=14)
             picture(slide, s["fig"], 5.65, y0, 7.05, y1 - y0)
         elif kind in ("statsfig", "stats"):
-            tw, gap = (12.1 - 3 * 0.22) / 4, 0.22
+            ns = len(s["stats"]); gap = 0.22; tw = (12.1 - (ns - 1) * gap) / ns
             for j, (v, lab) in enumerate(s["stats"]):
                 x = 0.6 + j * (tw + gap)
                 box(slide, x, y0, tw, 1.3, tint(color, 0.08), radius=0.1, name=f"Stat {j + 1}")
                 text(slide, x + 0.2, y0 + 0.14, tw - 0.4, 0.5, [v], size=26 if kind == "stats" else 30, color=INK, bold=True)
                 text(slide, x + 0.2, y0 + 0.7, tw - 0.4, 0.55, [lab], size=12, color=INK2)
             if kind == "statsfig":
-                text(slide, 0.6, y0 + 1.65, 5.0, y1 - y0 - 1.65, s["bullets"], size=16, bullets=color, after=9)
+                text(slide, 0.6, y0 + 1.65, 5.0, y1 - y0 - 1.65, s["bullets"], size=18, bullets=color, after=12)
                 picture(slide, s["fig"], 5.95, y0 + 1.6, 6.75, y1 - y0 - 1.6)
             else:
-                text(slide, 0.6, y0 + 1.75, 12.1, y1 - y0 - 1.75, s["bullets"], size=17, bullets=color, after=10)
+                text(slide, 0.6, y0 + 1.75, 12.1, y1 - y0 - 1.75, s["bullets"], size=20, bullets=color, after=14)
         elif kind == "table":
             t = s["table"]; nr, nc = len(t["rows"]) + 1, len(t["head"])
             tw = 6.85
-            widths = [2.8, 2.05, 2.0] if t["head"][1] == "reached" else [1.25, 3.75, 1.85]
-            rh = 0.42 if nr > 4 else 0.62
+            widths = [2.8, 2.05, 2.0] if t["head"][1] == "reached" else [1.6, 5.25] if nc == 2 else [1.25, 3.75, 1.85]
+            rh = 0.5 if nr > 4 else 0.7
             shp = slide.shapes.add_table(nr, nc, Inches(0.6), Inches(y0 + 0.05), Inches(tw), Inches(rh * nr))
             shp.name = "Table"
             tbl = shp.table; tbl.first_row = True; tbl.horz_banding = False
@@ -534,17 +552,34 @@ def build_pptx(path: Path) -> None:
                     if numeric and c_ > 0:
                         p.alignment = PP_ALIGN.RIGHT
                     r = p.add_run(); r.text = val; r.font.name = FONT
-                    r.font.size = Pt(12 if r_ == 0 else 14 if not numeric else 15)
+                    r.font.size = Pt(12.5 if r_ == 0 else 16)
                     r.font.bold = r_ == 0 or c_ == 0 or hi
                     r.font.color.rgb = rgb(MUTED if r_ == 0 else INK if (c_ == 0 or hi) else INK2)
-            text(slide, 7.85, y0 + 0.05, 4.85, y1 - y0, s["bullets"], size=16, bullets=color, after=10)
+            text(slide, 7.85, y0 + 0.05, 4.85, y1 - y0, s["bullets"], size=18, bullets=color, after=14)
+        elif kind == "contrib":
+            widths = [2.5, 4.7, 4.9]
+            shp = slide.shapes.add_table(5, 3, Inches(0.6), Inches(y0 + 0.1), Inches(sum(widths)), Inches(0.75 * 5)); shp.name = "Contributions"
+            tbl = shp.table; tbl.first_row = True; tbl.horz_banding = False
+            for j, wdt in enumerate(widths):
+                tbl.columns[j].width = Inches(wdt)
+            rows_ = [["Member", "Presents", "Contributed"]] + [
+                [MEMBERS[k][0], f"{part_no(k)}. {PARTS[k]} (slides {slide_range(k)[0]}–{slide_range(k)[1]})", CONTRIB[k]] for k in ORDER]
+            for r_, row in enumerate(rows_):
+                tbl.rows[r_].height = Inches(0.75)
+                for c_, val in enumerate(row):
+                    cell = tbl.cell(r_, c_)
+                    cell.fill.solid(); cell.fill.fore_color.rgb = rgb("FFFFFF" if r_ % 2 == 0 else "F6F7F9")
+                    cell.margin_left = cell.margin_right = Inches(0.12); cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                    r = cell.text_frame.paragraphs[0].add_run(); r.text = val; r.font.name = FONT
+                    r.font.size = Pt(13 if r_ == 0 else 18); r.font.bold = r_ == 0 or c_ == 0
+                    r.font.color.rgb = rgb(MUTED if r_ == 0 else (MEMBERS[ORDER[r_ - 1]][2] if c_ == 0 else INK2))
         elif kind == "two":
             cw = 5.9
             for j, (head, paras) in enumerate(s["cols"]):
                 x = 0.6 + j * (cw + 0.3)
                 box(slide, x, y0, cw, y1 - y0, "F6F7F9", radius=0.04, name=f"Column {j + 1}")
                 text(slide, x + 0.3, y0 + 0.25, cw - 0.6, 0.4, [head], size=17, color=color, bold=True)
-                text(slide, x + 0.3, y0 + 0.75, cw - 0.6, y1 - y0 - 0.95, paras, size=14.5, bullets=color, after=8)
+                text(slide, x + 0.3, y0 + 0.75, cw - 0.6, y1 - y0 - 0.95, paras, size=18, bullets=color, after=12)
         else:
             raise ValueError(kind)
 

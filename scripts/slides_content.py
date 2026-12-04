@@ -1,12 +1,17 @@
 """Content of the presentation: one entry per slide.
 
 scripts/04_build_slides.py turns this into docs/slides.html (with the live demo built in)
-and docs/slides.pptx (with speaker notes). Every number here comes from the executed
-notebook (notebooks/Navigating_Wikipedia.ipynb); the section is given in the notes.
+and docs/slides.pptx (with speaker notes). Numbers come from the executed notebook
+(notebooks/Navigating_Wikipedia.ipynb) and from scripts/05_network_structure.py; the
+source is given at the top of each slide's notes.
 
-Markup in text: **bold** and *italic*.
-Four speakers, four content slides each (about 7 minutes per person); the title and the
-closing slide belong to everyone.
+The order follows the course brief: problem, network setup, network analysis, method and
+demo, findings, own contribution, limitations, contributions, tools. 25 minutes: four parts
+of about 6 minutes, one live demo each. Kept simple on purpose: one message per slide (the
+title), at most three short bullets, one picture; the detail is in the speaker notes.
+
+Markup in text: **bold** and *italic*. A demo has a label (on the slide) and "do": the one
+thing to do in the demo, shown in the bar at the top of the live demo.
 """
 
 MEMBERS = {
@@ -18,14 +23,22 @@ MEMBERS = {
 }
 ORDER = ["Lakshya", "Kalpit", "Pushkar", "Dilksh"]
 PARTS = {
-    "Lakshya": "The question and the warm-up",
-    "Kalpit": "Finding paths",
-    "Pushkar": "How people navigate",
-    "Dilksh": "What the graph looks like, checks, conclusions",
+    "Lakshya": "The problem and the network",
+    "Kalpit": "Network analysis",
+    "Pushkar": "Method, results and demo",
+    "Dilksh": "Findings, our contribution, limits",
 }
-MINUTES_PER_PART = 7
+MINUTES_PER_PART = 6
 
-BT = {"tab": "race", "s": "Brain", "t": "Telephone"}
+# Who did what, for the contributions slide. The group fills in "did" (the course asks for it).
+CONTRIB = {
+    "Lakshya": "(to fill in)",
+    "Kalpit": "(to fill in)",
+    "Pushkar": "(to fill in)",
+    "Dilksh": "(to fill in)",
+}
+
+BT = {"tab": "race", "s": "Brain", "t": "Telephone", "ov": 0}
 
 SLIDES = [
     # ------------------------------------------------------------------ title
@@ -33,350 +46,332 @@ SLIDES = [
         who="All", kind="title",
         kicker="AIM608 Networks and Semantics I · Mini project 1",
         title="Navigating Wikipedia",
-        sub="Finding a path between two articles while seeing only the links on the page in front of you",
-        notes="""LAKSHYA opens (about 30 seconds).
-Good morning. We are Lakshya, Kalpit, Pushkar and Dilksh, and our project is Navigating Wikipedia.
-The talk has four parts of about seven minutes each, one per person, in the order on the slide. Each part ends with something live in our demo, which runs in the browser.
-Then go straight to the next slide.""",
+        sub="Can you find a short path between two articles when you only see the page you are on?",
+        notes="""LAKSHYA opens (20 seconds).
+SAY: We are Lakshya, Kalpit, Pushkar and Dilksh. Our project is Navigating Wikipedia. Each of us presents one part of about six minutes, in the order on the slide, and each part has one live demo.""",
     ),
 
     # ------------------------------------------------------------- Lakshya (1)
     dict(
         who="Lakshya", kind="statsfig",
-        kicker="The question",
-        title="Short paths exist. Can they be found without seeing the map?",
-        stats=[("4,604", "articles, 119,772 links"), ("3.2", "clicks between two connected articles, on average"),
-               ("51,307", "completed games"), ("24,846", "abandoned games")],
+        kicker="The problem",
+        title="Can you find a short path when you only see the current page?",
+        stats=[("4,604", "Wikipedia articles"), ("119,772", "links between them"),
+               ("3.2", "clicks apart, on average"), ("76,000", "games played by people")],
         bullets=[
-            "Data: **Wikispeedia** (Stanford SNAP). A node is an article, a directed edge is a hyperlink.",
-            "**The rule for every navigator:** standing on an article, it sees only that article's links.",
-            "We compare navigators with the shortest path and with 76,000 human games.",
+            "The game **Wikispeedia**: reach a target article by clicking links only.",
+            "Short paths exist. Can they be **found** with local information only?",
         ],
         fig="docs/img/demo_race.png", fig_alt="The demo: routes from Brain to Telephone on a map of all articles",
-        demo=dict(label="Navigator race: Brain → Telephone", scene=dict(BT, show="sp,human", ov=0)),
         notes="""[notebook section 1]
-In the game Wikispeedia a player starts on one Wikipedia article and has to reach another by clicking links only. We use the version from Stanford SNAP: 4,604 articles and 119,772 links (we dropped 110 self-links). Connected articles are only 3.2 clicks apart on average, the longest shortest path is 9. People played about 76,000 games: 51,307 completed and 24,846 abandoned, which we always keep apart.
-The question of the project: short paths exist, but can someone who sees only the current page find them? That is the rule for every navigator we built.
-DEMO (press D): Brain to Telephone. The shortest path is 3 clicks, through Algorithm. 1,040 people finished this pair and 1,004 gave up. The most common human path, taken 144 times, is Computer science, Information, Communication: 4 clicks.
-If asked why the dataset is smaller than Wikipedia: Wikispeedia uses the 2007 Wikipedia for Schools selection.""",
+SAY: In Wikispeedia you start on one Wikipedia article and must reach another by clicking links only. Any two connected articles are only 3.2 clicks apart on average, so short paths exist.
+SAY: Our question: can they be FOUND when you only see the page you are on? This is the small-world question of Milgram and Kleinberg: short chains exist, but can people or algorithms find them with local information?
+SAY: We built navigators that follow the same rule, and compared them with the shortest path and with about 76,000 games people played (51,307 finished, 24,846 abandoned).
+IF ASKED why so few articles: Wikispeedia uses the 2007 Wikipedia for Schools selection.""",
+    ),
+    dict(
+        who="Lakshya", kind="two",
+        kicker="The network setup",
+        title="A node is an article, an edge is a link on its page",
+        cols=[
+            ("The model", [
+                "**Node:** an article (4,604).",
+                "**Edge u → v:** page u links to v (119,772; directed, unweighted).",
+                "**On each node:** its text and its categories.",
+                "**Human games:** 76,000 walks on this graph.",
+            ]),
+            ("Why this model", [
+                "It is exactly what a player sees: the links on the page.",
+                "Directed, because links are one-way: only 22% are returned.",
+                "Text and categories give a sense of meaning, for the navigators.",
+            ]),
+        ],
+        notes="""[notebook section 1; scripts/05_network_structure.py]
+SAY: Our network: every article is a node, and there is a directed edge from u to v when the page of u contains a link to v. 4,604 nodes and 119,772 edges, after dropping 110 self-links. Unweighted: a link is either there or not.
+SAY: Why this model: it is exactly what a player sees, the list of links on the current page. It must be directed, because a link is one-way; only 22% of links have a link back.
+SAY: Each node also carries its text and its place in Wikipedia's category tree; our navigators use these to judge meaning. And the human games are walks on this graph, so we can compare people and algorithms on the same network.""",
     ),
     dict(
         who="Lakshya", kind="fig",
-        kicker="Warm-up · the theory",
-        title="Kleinberg: long-range links help only if they are drawn the right way",
+        kicker="The theory",
+        title="Kleinberg: shortcuts help only if they have the right length",
         bullets=[
-            "n × n grid. Each node links to its 4 neighbours and has **one** long-range link, to v with probability ∝ d(u, v)^−α.",
-            "**Greedy routing:** step to the neighbour closest to the target. Each node knows only its own links.",
-            "α = 0: long links are uniformly random, far but aimless. Large α: links stay close, no shortcuts.",
-            "Kleinberg (2000): only **α = 2**, the dimension of the grid, gives delivery in O(log² n) steps. Any other α needs a power of n.",
+            "A grid where each node also has **one** long link. Longer links are rarer: P ∝ d^−α.",
+            "Pass the message to the contact closest to the target.",
+            "Only **α = 2** makes this fast.",
         ],
         fig="docs/img/demo_lab.png", fig_alt="Greedy route on a 30 by 30 lattice at alpha 2",
-        demo=dict(label="Small-world lab: try α = 0, 4 and 2", scene=dict(tab="lattice", ln=30, la=0)),
-        notes="""[section 2; Easley & Kleinberg ch. 20]
-Before Wikipedia, the model that motivates the project. Kleinberg puts people on a grid. Everyone knows their four neighbours and has one long-range contact, chosen with probability proportional to distance to the minus alpha. A message is passed greedily: always to the contact closest to the target.
-Milgram showed short chains exist; Kleinberg asked when they can be found. The answer depends on alpha. With alpha 0 the long links are uniformly random: they jump far but you cannot steer with them. With large alpha they are all short. Only alpha equal to the dimension, 2, gives delivery in time polynomial in log n.
-DEMO (press D, Small-world lab). It opens at alpha 0: long jumps, but aimless. Set alpha to 4: the route crawls along the grid. Set alpha to 2: jumps of every length, long ones first, short ones at the end. Press Space for a new pair.
-If asked why alpha = 2 is special: at alpha 2 a node has the same chance of a link into each distance scale (d to 2d), so whatever the distance to the target, there is a decent chance of halving it.""",
+        demo=dict(label="Small-world lab", scene=dict(tab="lattice", ln=30, la=0),
+                  do="Drag α to 0, then 4, then 2. Press Space for a new route each time."),
+        notes="""[notebook section 2; Easley & Kleinberg ch. 20]
+SAY: The theory behind the project is Kleinberg's small-world model. Nodes on a grid know their neighbours, and each has one long-range link, with probability falling as distance to the minus alpha. A message goes to whoever is closest to the target.
+SAY: Alpha 0: long links go anywhere, too random to aim with. Large alpha: all links are short, no shortcuts. Only alpha = 2, the dimension of the grid, gives fast delivery.
+DO (press D): alpha starts at 0, press Space: big jumps but aimless. Drag alpha to 4, Space: it crawls along the grid. Drag to 2, Space: long jumps first, short ones at the end. Press D to come back.
+IF ASKED why 2: at alpha 2 there is an equal chance of a link at every distance scale, so you can always roughly halve the distance.""",
     ),
     dict(
         who="Lakshya", kind="fig",
-        kicker="Warm-up · our simulation",
-        title="On our lattices greedy routing is fastest near α = 2",
+        kicker="Our simulation",
+        title="Our simulation agrees: fastest near α = 2",
         bullets=[
-            "Lattices from n = 101 to n = 30,001 (9 × 10⁸ nodes). Our sampler stores no links: it draws each one when the route needs it.",
-            "n = 30,001: **176 steps at α = 2**, 988 at α = 0, 13,895 at α = 4.",
-            "On finite lattices the best α is a little below 2 and rises with n: 1.25 at n = 101, 1.75 from n = 1,001.",
-            "The growth of delivery time with n is slowest at α = 2 (fitted exponent 0.29).",
+            "Grids up to 30,001 × 30,001 (9 × 10⁸ nodes).",
+            "Largest grid: **176 steps at α = 2**, 988 at α = 0, 13,895 at α = 4.",
         ],
         fig="results/figures/01_kleinberg.png", fig_alt="Delivery time against alpha for six lattice sizes, and the growth exponents",
-        notes="""[section 2]
-We simulated this ourselves, on a torus so that there are no edges. A 30,001 by 30,001 lattice has 9 times 10 to the 8 nodes, too many to store a link for each, so our sampler draws a node's long-range link only when the route reaches that node. That is exact, because greedy routing never visits a node twice.
-Left: mean delivery time against alpha. At the largest size, 176 steps at alpha 2 against 988 at alpha 0 and 13,895 at alpha 4.
-On finite lattices the minimum sits a little below 2, at 1.25 for n = 101 and 1.75 from n = 1,001 on: log n is still small, so slightly longer links pay off. Right: how fast the time grows with n, fitted as a power. The exponent is smallest at alpha 2, 0.29. In theory the time there grows like log squared n, which over this range of n looks like a small power.
-If asked why not exactly 2: the theorem is asymptotic; the minimum moves towards 2 as n grows.""",
-    ),
-    dict(
-        who="Lakshya", kind="table",
-        kicker="What we built",
-        title="Three ways to judge closeness, one rule: local information only",
-        table=dict(head=["Closeness", "How it is computed", "What it knows"],
-                   rows=[["Text", "cosine similarity of sentence-transformers embeddings of the article text", "content"],
-                         ["Links", "cosine similarity of node2vec embeddings of the link graph", "the whole link graph"],
-                         ["Category", "steps apart in Wikipedia's category tree", "the editors' taxonomy"]]),
-        bullets=[
-            "**Greedy:** click the unvisited link closest to the target; at a dead end click *back*, which costs a click. Budget: 100 clicks.",
-            "**Ensemble** of all three, and **text + hubs** (ours): text plus a bonus for well-connected articles.",
-            "**Random walk:** the baseline. **Shortest path:** the reference; it needs the whole graph.",
-            "**Overlay:** k extra links per article, to test Kleinberg's idea on Wikipedia.",
-        ],
-        notes="""[sections 3 and 4]
-A navigator needs a sense of which link is closer to the target. We tried three.
-Text: we embed the first three 1,000-character chunks of each article with the sentence-transformers model all-MiniLM-L6-v2 and take cosine similarity. Links: node2vec embeddings of the link graph; this one has seen the whole graph, so we treat it as a reference, not a fair competitor. Category: how many steps apart two articles are in Wikipedia's category tree.
-The greedy navigator clicks the unvisited link whose article is closest to the target. It remembers where it has been, and at a dead end it clicks back, which costs a click as it does for a person. It gives up after 100 clicks.
-Text plus hubs is our own navigator; Pushkar explains where it comes from. The overlay is the experiment Kalpit will show.
-That is my part. Kalpit now shows how well these navigators do.""",
+        notes="""[notebook section 2]
+SAY: We simulated this ourselves on grids up to 30,001 by 30,001, which is 900 million nodes. That is too many to store, so our simulator draws each long link only when the route reaches that node.
+SAY: Left plot: steps needed against alpha. The valley is at alpha 2: 176 steps, against 988 at alpha 0 and almost 14,000 at alpha 4.
+SAY: On smaller grids the best alpha is a bit below 2 (1.25 to 1.75), and it moves towards 2 as the grid grows, as the theory says.
+IF ASKED about the right plot: it shows how fast the time grows with grid size; growth is slowest at alpha 2.
+That ends my part. Kalpit now analyses the Wikipedia network itself.""",
     ),
 
     # -------------------------------------------------------------- Kalpit (2)
     dict(
-        who="Kalpit", kind="table",
-        kicker="Result 1 · path length",
-        title="A random walk almost never arrives. Greedy routing on meaning does.",
-        table=dict(head=["3,000 random pairs", "reached", "mean clicks"],
-                   rows=[["Shortest path (whole graph)", "100%", "3.20"],
-                         ["Greedy: text", "93.6%", "10.66"],
-                         ["Greedy: text + hubs", "94.6%", "9.12"],
-                         ["Greedy: ensemble", "95.3%", "8.72"],
-                         ["Greedy: links (node2vec)", "96.7%", "7.02"],
-                         ["Greedy: category", "75.0%", "19.55"],
-                         ["Random walk", "2.2%", "49.55"]],
-                   hi=[1]),
+        who="Kalpit", kind="fig",
+        kicker="Network analysis · degrees",
+        title="A few hub articles collect a large share of the links",
         bullets=[
-            "Greedy-text: **median 6 clicks**, but a long tail (90th percentile: 24).",
-            "On slow routes only 21% of the pages visited are within two clicks of the target: it wanders among articles that look related.",
-            "A random walk reaches the target on 2% of pairs within 100 clicks; given 20,000 clicks, on 69%.",
-            "Mean clicks are over the routes that arrive; the budget is 100.",
+            "The top 1% of articles receive **19%** of all links. *United States*: 1,551.",
+            "A typical article has 8 links in and 19 out. A random graph has no such hubs.",
+            "474 articles (10%) have **no incoming link**: nobody can click their way there.",
         ],
-        notes="""[section 5a]
-3,000 random pairs that have a path, the same pairs for everyone. The shortest path, which needs the whole map, averages 3.2 clicks.
-A random walk is hopeless: it reaches the target within 100 clicks for 2% of pairs. Even with 20,000 clicks it gets there for only 69%, with a median near 3,000. So short paths exist but are not found by chance.
-Greedy routing on text reaches 93.6% of pairs. Its median is 6 clicks, but the mean is 10.7 because of a long tail. We looked at the slow routes: only about a fifth of the pages they visit are within two clicks of the target. The navigator wanders among articles that look related to the target but are no nearer in the link graph.
-Node2vec does best because it was trained on the graph itself. Category distance is too coarse: many links tie.
-If asked why mean clicks over successes only: otherwise a failure would need a made-up cost; we report the success rate next to it.""",
+        fig="results/figures/16_degree_distribution.png", fig_alt="In-degree and out-degree distributions against a random graph",
+        notes="""[scripts/05_network_structure.py]
+SAY: First the degree distribution. The plot shows, for each k, the share of articles with at least k links, on log-log axes. Blue is Wikipedia, grey a random graph with the same number of nodes and edges.
+SAY: In the random graph every article has about 26 links in, and nobody has more than about 45. Wikipedia has a heavy tail: the top 1%, 46 articles, receive 19% of all links. United States alone has 1,551 incoming links. These hubs are mostly countries, regions and World War II.
+SAY: The median article has only 8 incoming and 19 outgoing links. And 474 articles, 10%, have no incoming link at all: they cannot be reached. That is why 12% of pairs have no path.
+IF ASKED if it is a power law: the tail is heavy and roughly straight on log-log axes, but we did not fit or test a power law, and with 4,604 nodes we would not claim one.""",
+    ),
+    dict(
+        who="Kalpit", kind="stats",
+        kicker="Network analysis · paths and clustering",
+        title="Wikipedia is a small world: short paths and much clustering",
+        stats=[("3.2", "mean shortest path (random graph: 2.9)"), ("9", "diameter, in clicks (random graph: 4)"),
+               ("0.27", "clustering (random graph: 0.01)"), ("88%", "of articles in one strongly connected core")],
+        bullets=[
+            "Paths are almost as short as in a random graph, but neighbours are 24 times more often linked: a small world.",
+            "A **random walk** almost never finds these paths: 2% of pairs within 100 clicks.",
+        ],
+        demo=dict(label="Shortest path against a random walk", scene=dict(BT, show="sp,rw"),
+                  do="Point at the shortest path (3 clicks) and the random walk (not reached in 100 clicks)."),
+        notes="""[scripts/05_network_structure.py; notebook sections 1 and 5a]
+SAY: Paths. Between two connected articles the shortest path is 3.2 clicks on average, the longest (the diameter) 9. 88% of ordered pairs are connected, and 88% of the articles form one strongly connected core.
+SAY: Compared with a random graph of the same size, paths are almost as short (2.9) but the clustering coefficient is 0.27 instead of 0.01: two articles linked to the same article are often linked to each other. Short paths plus high clustering is the Watts-Strogatz small world.
+SAY: Short paths exist, but a random walk does not find them: it reaches the target in only 2% of pairs within 100 clicks.
+DO (press D): Brain to Telephone. The shortest path is 3 clicks, through Algorithm. The random walk wanders and does not arrive in 100 clicks.
+IF ASKED which category is hardest to reach: IT and Science targets need about 3.5 clicks on average, countries only 2.5, because almost everything links to a country.""",
     ),
     dict(
         who="Kalpit", kind="fig",
-        kicker="Result 1 · against people",
-        title="People 5.3 clicks, greedy-text 6.7, text + hubs 5.6",
+        kicker="Network analysis · centrality",
+        title="People pass through central hubs even more than shortest paths do",
         bullets=[
-            "28,706 pairs someone completed. People: **5.30** clicks (median 4.5); greedy-text 6.66, text + hubs 5.59; shortest path 2.81.",
-            "Greedy-text beats the median person on **43%** of pairs, ties on 22%, loses on 35%.",
-            "The same pairs are hard for both: rank correlation 0.46.",
-            "Caution: completed games only; the navigator reads an embedding of each linked article, not the page.",
+            "*United States* is on **16.8%** of human games (shortest paths: 9.2%).",
+            "Human traffic follows centrality: ρ = 0.86 with PageRank and with our **expected traffic**.",
+            "People over-use broad topics: *Animal*, *Plant*, *North America*.",
         ],
-        fig="results/figures/03_navigators_vs_humans.png", fig_alt="Success rate and mean clicks of each navigator and of people",
-        demo=dict(label="Race: people against the navigators, Brain → Telephone",
-                  scene=dict(BT, show="sp,human,text,hub", ov=0, race=1)),
-        notes="""[section 5b]
-Now the pairs people actually played: 28,706 pairs that at least one person completed. For each pair we take the median person.
-People need 5.3 clicks, greedy-text 6.7, our text plus hubs navigator 5.6. The navigator beats the median person on 43% of the pairs, ties on 22% and loses on 35%. The pairs that are hard for people are also hard for the navigator: rank correlation 0.46, as strong as the correlation between people and the true shortest path, 0.47.
-This comparison flatters people in one way and the navigator in another. Only completed games count, so people who gave up are missing. But a person reads the page and knows the world, while the navigator only has an embedding of each linked article.
-DEMO (press D): the race starts by itself. Each route advances one click per beat. The most common human path finishes first in 4 clicks, text plus hubs second in 5, greedy-text third in 7.""",
+        fig="results/figures/08_hubs.png", fig_alt="Observed human traffic against expected traffic, one dot per article",
+        notes="""[notebook section 7]
+SAY: Which articles are central, and do people use them? United States lies on 16.8% of finished games; if everyone had taken a shortest path, it would be 9.2%.
+SAY: We compared human traffic per article with centrality measures. Spearman correlation: 0.82 with betweenness, 0.86 with PageRank, 0.85 with in-degree, and 0.86 with expected traffic.
+SAY: Expected traffic is our own measure: betweenness counted only over the games that were actually played. Plain betweenness counts all pairs, but people played some pairs over a thousand times, so this is the fair baseline. Each dot is an article: across, expected traffic; up, real human traffic. Dots above the line are over-used.
+SAY: People over-use broad topics that organise knowledge: Animal, Plant, North America. They under-use pages like Argentina or the century pages, which have many links but whose topic does not suggest the target.""",
     ),
     dict(
         who="Kalpit", kind="fig",
-        kicker="Result 2 · an overlay on Wikipedia",
-        title="Random long-range links do not shorten routes. Links to near neighbours in meaning do.",
+        kicker="Network analysis · robustness and communities",
+        title="Hubs hold the network together",
         bullets=[
-            "k extra links per article, P ∝ rank^−α, rank by text similarity. Without overlay: 9.92 clicks, 93.5% reached.",
-            "α = 0 (uniform), k = 8: 9.91 clicks. It rescues a few failing routes (95.4% reached) but does not shorten them.",
-            "α = 3, k = 8: **6.02 clicks**, 99.5% reached.",
-            "So no interior optimum here: Wikipedia already has long links. What it lacks are complete short ones.",
+            "Remove the best-connected 5%: mean path 3.2 → **3.9** clicks. Remove a random 5%: 3.2.",
+            "21 Louvain communities (modularity 0.37), each around a hub: *United States*, *India*, *Earth*, *Internet*.",
+            "Communities follow regions and themes more than Wikipedia's categories.",
         ],
-        fig="results/figures/05_overlay_clicks.png", fig_alt="Mean clicks against alpha for overlays by semantic rank and by click distance",
-        demo=dict(label="Overlay slider: Eric Clapton → Europium, k = 8",
-                  scene=dict(tab="race", s="Eric Clapton", t="Europium", show="sp,text,ov", ov=1, k=8, a=0, mode="rank")),
-        notes="""[section 6a]
-Kleinberg says the right long-range links make greedy routing fast. So we added an overlay: k extra links per article, drawn with probability proportional to rank to the minus alpha, where rank orders all other articles by text similarity. The navigator can use them like normal links. Every number is shown next to the result without overlay: 9.92 clicks, 93.5% of 1,500 pairs reached.
-A uniformly random overlay, alpha 0, does not shorten routes, even with 8 extra links per article: 9.91 clicks. It rescues a few routes that failed, 93.5 to 95.4%, but that is all.
-The larger alpha, the better: at alpha 3 the path falls to 6 clicks and 99.5% arrive. We also tried click distance instead of meaning: no clear effect, between 9.3 and 10.2 clicks.
-DEMO (press D): Eric Clapton to Europium, k = 8. At alpha 0 greedy-text with overlay needs 22 clicks, the same as without. Drag alpha to 3: 6 clicks, using two overlay links between neighbouring chemical elements (Hydrogen to Rubidium, Caesium to Cerium). One pair is an illustration; the figure is the average.
-Why: Wikipedia already has long links, a biography links to a country in passing. Dilksh shows this. What a meaning-guided navigator lacks is complete short-range links.""",
-    ),
-    dict(
-        who="Kalpit", kind="fig",
-        kicker="Result 3 · our own experiment",
-        title="Kleinberg's model rebuilt in meaning-space: the best α is near 1",
-        bullets=[
-            "No Wikipedia links. Each article links to its m nearest neighbours in meaning, plus **one** long link with P ∝ rank^−α.",
-            "m = 2: 194 clicks on local links only, 99 at α = 0, **67 at α = 1.25**, 96 at α = 3 (a failure counts as 300).",
-            "Successful routes only: 76 at α = 0, 57 at α = 1.25, 77 at α = 3. Same optimum.",
-            "Best α: 1.25 for m = 2, 0.75 for m = 4 and 6. The rank-based theory (Liben-Nowell et al. 2005) predicts 1.",
-        ],
-        fig="results/figures/07_semantic_lattice.png", fig_alt="Mean clicks against alpha for m = 2, 4 and 6 local links",
-        notes="""[section 6b]
-If the reason is that Wikipedia's local links are incomplete, we can test it: build Kleinberg's model in meaning-space ourselves. Throw away Wikipedia's links. Link every article to its m nearest neighbours by text similarity, which plays the role of the grid, and give it one long-range link with probability proportional to rank to the minus alpha. Then route greedily.
-Now the interior optimum appears. With m = 2: 194 clicks with local links only, 99 with a uniformly random long link, 67 at alpha 1.25, back up to 96 at alpha 3. A route that fails within 300 clicks counts as 300; with local links only just 59% of pairs are reached at all, because the 2-nearest-neighbour graph falls apart. Counting successful routes only gives the same optimum: 76, 57, 77.
-Liben-Nowell and colleagues showed that for points spread unevenly, the navigable rule is by rank with exponent 1. Our best alpha, 0.75 to 1.25, is close to that.
-So Kleinberg's effect is real in meaning-space, but only once the local links are complete. That is our main finding. Pushkar now looks at how people navigate.""",
+        fig="results/figures/18_robustness.png", fig_alt="Connectivity and path length when articles are removed, hubs first or at random",
+        notes="""[scripts/05_network_structure.py]
+SAY: Robustness. We removed articles, either the best-connected first or at random, and measured what is left. Random removal hardly matters: removing 5% keeps the mean path at 3.2 clicks, and even 20% only gives 3.3. Removing the best-connected 5% raises it to 3.9, and 20% to 5.5; the share of connected pairs falls from 88% to 72%. Like other scale-free-looking networks, Wikipedia survives random failures but not the loss of its hubs.
+SAY: Communities. Louvain finds 21 communities with modularity 0.37. Each is built around a hub: United States, India, the United Kingdom, France, Earth, the Internet. They agree only weakly with Wikipedia's own top-level categories (normalised mutual information 0.24): a community mixes the geography, history and people of one region.
+SAY: The degree assortativity is negative (-0.12): hubs link mostly to small articles, which is why they work as shortcuts.
+That ends my part. Pushkar now shows how our navigators use this network.""",
     ),
 
     # ------------------------------------------------------------- Pushkar (3)
     dict(
-        who="Pushkar", kind="fig",
-        kicker="Result 4 · hubs",
-        title="People route through broad concepts, shortest paths through long link lists",
+        who="Pushkar", kind="table",
+        kicker="The method",
+        title="Our navigators judge which link is closest to the target",
+        table=dict(head=["Closeness by", "What it means"],
+                   rows=[["Text", "how similar the two articles' texts are (sentence embeddings)"],
+                         ["Links", "how close they sit in the link graph (node2vec embeddings)"],
+                         ["Category", "how far apart they are in Wikipedia's categories"]]),
         bullets=[
-            "*United States* lies on **16.8%** of completed games; the shortest paths for the same games use it in 9.2%.",
-            "Human traffic against betweenness: Spearman ρ = 0.82. Against **expected traffic**, betweenness over the games actually played (ours): 0.86.",
-            "Over-used by people: Animal, North America, Plant, Agriculture, Chemistry.",
-            "Under-used: Argentina, the century pages, List of countries by system of government.",
+            "**Greedy:** click the link closest to the target; at a dead end, go back.",
+            "**Text + hubs** (ours): also prefer pages with many links.",
+            "Compared with a **random walk** and the **shortest path**.",
         ],
-        fig="results/figures/08_hubs.png", fig_alt="Observed human traffic against expected traffic, one dot per article",
-        notes="""[section 7]
-Which articles do people pass through? United States lies on 16.8% of completed games. If every game had taken a shortest path, it would be 9.2%.
-To decide whether an article is over-used, we need a fair expectation. Plain betweenness counts shortest paths between all pairs, but people played particular pairs, some more than a thousand times. So we defined expected traffic: betweenness computed over exactly the games that were played. Human traffic correlates with betweenness at 0.82 and with expected traffic at 0.86. Pagerank and in-degree do about as well, 0.86 and 0.85.
-The interesting part is which hubs differ. People over-use broad concepts that organise their knowledge: Animal, North America, Plant. They under-use articles that shortest paths exploit because they have very long link lists, but whose topic does not suggest the target: Argentina, the century pages.
-In one line: people navigate by meaning, shortest paths by link count.""",
+        notes="""[notebook sections 3 and 4]
+SAY: A navigator standing on a page sees only that page's links, and must decide which one is closest to the target. We tried three ways to judge closeness. Text: similarity of the article texts, from a sentence-transformers model. Links: node2vec embeddings of the graph; this one has seen the whole graph, so it is only a reference. Category: distance in Wikipedia's category tree.
+SAY: The greedy navigator clicks the unvisited link closest to the target. At a dead end it clicks back, which costs a click. It gives up after 100 clicks.
+SAY: Text plus hubs is our own: following Kalpit's hub result, it adds a bonus for pages with many links.""",
+    ),
+    dict(
+        who="Pushkar", kind="table",
+        kicker="Result",
+        title="Random clicking fails. Following meaning works.",
+        table=dict(head=["3,000 random pairs", "reached", "clicks"],
+                   rows=[["Shortest path", "100%", "3.2"],
+                         ["Greedy: text", "93.6%", "10.7"],
+                         ["Greedy: text + hubs", "94.6%", "9.1"],
+                         ["Greedy: links (node2vec)", "96.7%", "7.0"],
+                         ["Random walk", "2.2%", "49.6"]],
+                   hi=[1, 2]),
+        bullets=[
+            "Greedy-text usually needs about **6 clicks**, sometimes many more.",
+            "The hub bonus helps: 10.7 → **9.1** clicks.",
+        ],
+        notes="""[notebook sections 5a and 4]
+SAY: 3,000 random pairs. The shortest path needs 3.2 clicks, but it needs the whole map. The random walk reaches only 2%.
+SAY: Greedy on text reaches 94% of pairs. Usually about 6 clicks (the median), but some routes wander, which pulls the average up to 10.7.
+SAY: Adding the hub bonus brings it down to 9.1 clicks. We chose the size of the bonus on 2,000 separate practice pairs, so the test is fair.
+IF ASKED why some routes are slow: the navigator wanders among articles that look related but are not near in the graph; on slow routes only about a fifth of the pages are within two clicks of the target.
+IF ASKED for the bonus: beta x gamma^step x log(1 + links on the page), scaled to 0 to beta; best beta 0.4, gamma 1.""",
     ),
     dict(
         who="Pushkar", kind="fig",
-        kicker="Result 5 · topic drift",
-        title="People go out to a general article, then home in on the target",
+        kicker="Result and demo",
+        title="People are a little better than our navigator",
         bullets=[
-            "5-click human paths: the page has **21 links** at the start and **63** after one click, then 57, 53, 46.",
-            "Similarity to the target: 0.04, 0.10, 0.19, 0.32, 0.50, 1. Slow at first, fast at the end.",
-            "30% of people's first clicks move *away* from the target in meaning (shortest paths 37%, greedy-text 3%).",
-            "Greedy-text homes in at once: similarity 0.22 after one click.",
+            "People: **5.3 clicks**. Greedy-text: 6.7. Text + hubs: **5.6**.",
+            "Greedy-text beats the typical person on 43% of pairs.",
         ],
-        fig="results/figures/10_drift_compare.png", fig_alt="Similarity to target and number of links along five-click paths",
-        demo=dict(label="Topic drift: people against greedy-text", scene=dict(BT, show="sp,human,text", ov=0, focus="drift")),
-        notes="""[section 8]
-How does the topic change along a path? We take the 9,327 human paths of exactly 5 clicks and look at each step.
-Out: the number of links on the page jumps from 21 at the start to 63 after the first click, then falls. People first go to a general, well-connected article.
-In: similarity to the target barely moves at first, 0.04 then 0.10, and rises fastest at the end, 0.32, 0.50, then the target. In 30% of human paths the first click even moves away from the target in meaning, for connectivity. Shortest paths do the same 37% of the time; greedy-text almost never, 3%.
-Greedy-text homes in at once: 0.22 after one click, against 0.10 for people. It never deliberately visits a hub.
-DEMO (press D): the topic drift chart. Each line is a route, similarity to Telephone after each click.""",
-    ),
-    dict(
-        who="Pushkar", kind="stats",
-        kicker="Result 6 · from people to a navigator",
-        title="Copying the hub strategy makes the navigator faster",
-        stats=[("10.66 → 9.12", "mean clicks, random pairs"), ("6.66 → 5.59", "mean clicks on pairs people completed (people: 5.30)"),
-               ("93.6% → 94.6%", "random pairs reached"), ("β = 0.4, γ = 1", "chosen on 2,000 separate development pairs")],
-        bullets=[
-            "Score of a link = text similarity to the target + β · γ^step · log(1 + out-degree) / log(1 + largest out-degree).",
-            "Grid search on 2,000 development pairs, drawn with a different seed from every test set: 14.57 clicks against 16.71 without the bonus (a failure counts as 100).",
-            "Surprise: the best bonus does not fade (γ = 1). A page with more links is worth preferring at every step, not only at the start.",
-        ],
-        notes="""[section 4, with the results of 5a and 5b]
-The drift result suggested a navigator: like people, prefer well-connected pages. Text plus hubs adds a bonus to each link's score: beta times gamma to the power of the step, times the log of the linked page's out-degree, scaled so the bonus lies between 0 and beta, the same scale as a cosine similarity. With gamma below 1 the bonus fades with every click, which is what people do.
-We chose beta and gamma by grid search on 2,000 development pairs drawn with a different random seed from every test set, so the test numbers are not tuned. The best setting is beta 0.4 and gamma 1: 14.57 clicks against 16.71 without the bonus, counting a failure as 100.
-On the test sets it helps everywhere: 10.7 to 9.1 clicks on random pairs, 6.7 to 5.6 on the pairs people completed, close to people's 5.3.
-The surprise is gamma = 1: the bonus should not fade. More links on a page means a better chance that one of them leads to the target, at every step.""",
+        fig="results/figures/03_navigators_vs_humans.png", fig_alt="Success rate and mean clicks of each navigator and of people",
+        demo=dict(label="Race: people against the navigators", scene=dict(BT, show="sp,human,text,hub", race=1),
+                  do="The race starts by itself. Then type two topics from the audience, press Enter, then Space."),
+        notes="""[notebook section 5b]
+SAY: Now the 28,706 pairs that people finished. People need 5.3 clicks on average, greedy-text 6.7, and our text plus hubs navigator 5.6, close to people. Greedy-text beats the typical player on 43% of pairs, ties on 22%, loses on 35%.
+DO (press D): Brain to Telephone. The race starts by itself: each route moves one click at a time. People finish first in 4 clicks, text plus hubs second in 5, greedy-text third in 7. Then take two topics from the audience: type them, Enter, Space.
+IF ASKED if it is fair: not fully. People read the page and know the world; the navigator only has a summary (embedding) of each linked article. And only finished games count for people.""",
     ),
     dict(
         who="Pushkar", kind="fig",
-        kicker="Result 7 · completed and abandoned games",
-        title="People give up on hard targets far more often than the navigator fails",
+        kicker="Result",
+        title="People give up on hard targets",
         bullets=[
-            "**67%** of games were completed. From 92% when the target is one click away to 17% at six clicks.",
-            "On the same games greedy-text arrives in 75% at five clicks and 66% at six.",
-            "Targets of abandoned games have a median of **12** incoming links, of completed games 28.",
-            "Worst-linked fifth of targets: 46% completed; best-linked fifth: 83%.",
-            "About a fifth of abandoned games end without a single click.",
+            "Only **67%** of games were finished.",
+            "Hardest pairs: 17% of people finish; greedy-text arrives in 66%.",
+            "Targets with few incoming links are abandoned most.",
         ],
         fig="results/figures/14_completion.png", fig_alt="Human completion rate and navigator success rate by shortest-path length",
-        demo=dict(label="Brain → Telephone: what the 1,004 who gave up did", scene=dict(BT, show="sp,human", ov=0, focus="humans")),
-        notes="""[section 11]
-So far we used completed games. Of all games, 67% were completed. Completion falls steeply with difficulty: 92% when the target is one click away, 17% at six.
-We ran greedy-text on the pair of every game played, completed or abandoned, so that both lines in the figure cover the same games. It arrives in 75% at five clicks and 66% at six. It does not get bored, but it does fail on hard pairs.
-What makes a pair hard for people is mainly the target. Targets of abandoned games have a median of 12 incoming links, completed ones 28. In the worst-linked fifth of targets 46% of games are completed, in the best-linked fifth 83%.
-Quitting is not always failing: about a fifth of abandoned games end without a single click.
-This is why completed-game statistics flatter people.
-DEMO (press D): the panel "What people did on this pair" lists completed and abandoned games separately.
-That ends my part. Dilksh now looks at the graph itself.""",
+        notes="""[notebook section 11]
+SAY: Only 67% of games were finished. The further away the target, the more people give up: 92% finish when it is one click away, 17% when it is six.
+SAY: We ran greedy-text on exactly the same games. It also fails more on hard pairs, but much less: it still arrives in 66% at six clicks.
+SAY: What makes a pair hard is mostly the target's in-degree, as in Kalpit's part: abandoned games have targets with 12 incoming links (median), finished ones 28. So statistics from finished games flatter people.
+That ends my part. Dilksh now presents what surprised us and our own experiment.""",
     ),
 
     # -------------------------------------------------------------- Dilksh (4)
     dict(
         who="Dilksh", kind="fig",
-        kicker="Result 8 · surprising links",
-        title="Text similarity tells you about the next click, and almost nothing beyond",
+        kicker="Finding",
+        title="People go out to a hub, then home in. The navigator heads straight in.",
         bullets=[
-            "Mean text similarity of two articles: **0.25** one click apart, 0.09 at two, 0.04 at three, the same as pairs with no path.",
-            "The least similar linked pairs are passing mentions: *Henry Moore → Toronto*, *Charlie Chaplin → Davis Cup*.",
-            "These are Wikipedia's own long-range links. That is why a random overlay added nothing (result 2).",
-            "It also explains greedy's long tail: near the target similarity points the way; far from it, it is noise.",
+            "First click: from a page with 21 links to one with **63**.",
+            "Closeness to the target rises slowly, then fast at the end.",
+            "Meaning predicts the next click, not much further (similarity 0.25 → 0.04).",
         ],
-        fig="results/figures/11_similarity_by_distance.png", fig_alt="Text similarity against click distance",
-        demo=dict(label="Race: Cricket → Black hole (an example from the brief)", scene=dict(tab="race", s="Cricket", t="Black hole", show="sp,text", ov=0)),
-        notes="""[section 9]
-How well does text similarity predict link distance? Over all pairs of articles: two articles one click apart have a mean similarity of 0.25. Two clicks apart, 0.09. From three clicks on, about 0.04, the same as pairs with no path at all. Meaning tells you about the next click and almost nothing further.
-The least similar pairs that are directly linked are passing mentions: Henry Moore links to Toronto, Charlie Chaplin to the Davis Cup. These are Wikipedia's own long-range links, and they explain Kalpit's overlay result: a random overlay adds what Wikipedia already has.
-DEMO (press D): Cricket to Black hole, one of the examples in the brief. The shortest path is 3 clicks: Cricket, Argentina, String theory, Black hole. Argentina to String theory is exactly such a passing mention. Greedy-text needs 6 clicks: Cricket, The Ashes, Douglas Adams, Asteroid, Sun, Gravitation, Black hole.""",
+        fig="results/figures/10_drift_compare.png", fig_alt="Similarity to target and number of links along five-click paths",
+        demo=dict(label="Topic drift: people against greedy-text", scene=dict(BT, show="sp,human,text", focus="drift"),
+                  do="Point at the Topic drift chart: red (people) rises late, blue (greedy) rises early."),
+        notes="""[notebook sections 8 and 9]
+SAY: What surprised us. We followed 9,327 human paths of exactly 5 clicks. Out: the first click goes to a much bigger page, from 21 links to 63. In: similarity to the target stays low at first and rises fast at the end. In 30% of games the first click even moves away from the target in meaning. People trade closeness for connectivity.
+SAY: Greedy-text heads straight for the target and never deliberately visits a hub.
+SAY: Also: text similarity is 0.25 for directly linked articles, 0.09 two clicks apart, and 0.04 from three clicks on, the same as unrelated articles. Meaning guides the next click, not the whole route.
+DO (press D): Brain to Telephone. The chart shows similarity to Telephone after each click.""",
     ),
     dict(
         who="Dilksh", kind="fig",
-        kicker="Result 9 · topical diameter",
-        title="The target's category decides how hard a pair is",
+        kicker="Finding",
+        title="Random shortcuts don't help. Shortcuts to similar articles do.",
         bullets=[
-            "Largest topical diameter: **9 clicks**, IT → Business Studies (e.g. *Scheme programming language → Rio Tinto Group*). Smallest: 4.",
-            "Countries are the easiest targets: 2.47 clicks on average from anywhere. IT (3.53) and Science (3.52) are the hardest.",
-            "Everything links *to* countries and places; few articles link to a programming language.",
-            "Columns of the table differ far more than rows: the target matters more than the start.",
+            "We added 8 extra links per article.",
+            "Random extra links (α = 0): 9.9 clicks, **no change**.",
+            "Links to similar articles (α = 3): **6.0 clicks**.",
         ],
-        fig="results/figures/13_topical_mean_distance.png", fig_alt="Mean clicks between each pair of top-level categories",
-        demo=dict(label="Race: Scheme programming language → Rio Tinto Group", scene=dict(tab="race", s="Scheme programming language", t="Rio Tinto Group", show="sp,text,hub", ov=0)),
-        notes="""[section 10]
-We grouped articles by their top-level category. The topical diameter of two categories is the longest shortest path from one to the other. The largest is 9 clicks, from IT to Business Studies, for example Scheme programming language to Rio Tinto Group. The smallest diameter is 4.
-The figure shows mean distances. Columns are targets, rows are starts. The columns differ far more than the rows: how hard a pair is depends mostly on the target. Countries are the easiest targets, 2.47 clicks on average, because everything links to countries and places. IT and Science are the hardest, about 3.5, because few articles link to a programming language. This matches Pushkar's point that targets with few incoming links get abandoned.
-DEMO (press D): Scheme programming language to Rio Tinto Group, 9 clicks at best.""",
+        fig="results/figures/05_overlay_clicks.png", fig_alt="Mean clicks against alpha for extra links by meaning and by click distance",
+        notes="""[notebook section 6a]
+SAY: Kleinberg says the right shortcuts make greedy routing fast. So we added extra links on top of Wikipedia. Alpha decides how similar the linked articles are: alpha 0 means completely random.
+SAY: Without extra links: 9.9 clicks. Random extra links: still 9.9. Links to similar articles: 6.0 clicks, and 99.5% of routes arrive instead of 93.5%.
+SAY: Why do random shortcuts not help? Wikipedia already has many long links, passing mentions like Henry Moore linking to Toronto. What a meaning-guided navigator lacks are links to close neighbours.""",
+    ),
+    dict(
+        who="Dilksh", kind="fig",
+        kicker="Our own contribution",
+        title="Kleinberg's effect does appear in a space of meaning",
+        bullets=[
+            "Each article linked only to its nearest neighbours in meaning, plus one long link.",
+            "Fastest near **α = 1.25** (67 clicks); slower at α = 0 (99) and α = 3 (96).",
+            "Theory for this kind of space predicts α = 1.",
+        ],
+        fig="results/figures/07_semantic_lattice.png", fig_alt="Mean clicks against alpha for 2, 4 and 6 local links",
+        notes="""[notebook section 6b]
+SAY: Our own question: is Kleinberg's effect really absent, or does Wikipedia just lack the short links? We rebuilt his model in meaning-space: no Wikipedia links; each article linked to its 2 nearest neighbours in meaning (that is the "grid"), plus one long link with probability falling with rank.
+SAY: Now there is a clear best alpha in the middle: 67 clicks at alpha 1.25, against 99 at alpha 0 and 96 at alpha 3. With 4 or 6 neighbours the best alpha is 0.75.
+SAY: For unevenly spread points the theory (Liben-Nowell and others, 2005) says the best exponent of rank is 1. So Kleinberg's effect is real once short links are complete.
+SAY: Our other own contributions: expected traffic as a fair baseline for hubs, and the text plus hubs navigator.
+IF ASKED how failures count: a route that fails within 300 clicks counts as 300. Counting only routes that arrive gives the same best alpha (57 clicks at 1.25 against 76 and 77).""",
     ),
     dict(
         who="Dilksh", kind="two",
-        kicker="How we know it is right",
-        title="Checks, and the limits of what we claim",
+        kicker="Limitations and next steps",
+        title="What we would do next",
         cols=[
-            ("Checks", [
-                "17 unit tests: our betweenness equals networkx; greedy with a perfect oracle returns shortest paths; the lattice sampler matches the exact distribution; back clicks are parsed correctly.",
-                "Our all-pairs distances equal the matrix shipped with the dataset.",
-                "The demo's JavaScript navigators pass 160 of 160 checks against the Python ones.",
-                "A rerun from a fresh clone reproduced every table except the two node2vec rows, within 0.4 clicks.",
+            ("Limitations", [
+                "People read the whole page; navigators only see a summary of each link.",
+                "Human numbers use finished games only.",
+                "node2vec has seen the whole graph, so it is only a reference.",
+                "One 2007 snapshot of 4,604 articles.",
             ]),
-            ("Limits", [
-                "Players read the page and know the world; navigators see an embedding of each linked article.",
-                "Human path lengths come from completed games only.",
-                "node2vec has seen the whole graph: a reference, not a competitor.",
-                "Overlay links are not part of Wikipedia; every overlay number is shown next to the number without it.",
+            ("Next", [
+                "Learn the navigator from human paths instead of hand-tuning it.",
+                "Use where a link sits on the page, as people do.",
+                "Repeat on today's Wikipedia, which is over 1,000 times larger.",
+                "Compare our communities with spectral (Laplacian) clustering.",
             ]),
         ],
-        notes="""[tests/, sections 1 and 5, README]
-How do we know the numbers are right? 17 unit tests on small graphs where the answer is known: our betweenness equals networkx, greedy with a perfect oracle returns shortest paths, the lattice sampler matches the exact distribution, back clicks in the game logs are parsed correctly. Our breadth-first distances are identical to the distance matrix that comes with the dataset. The navigators in the browser demo reproduce the Python routes: 160 of 160 checks. And a rerun from a fresh clone reproduced every table, apart from the two rows that use node2vec, which depends on library versions; they moved by at most 0.4 clicks.
-The limits. Players and navigators do not have the same information. Human path lengths come from completed games only. Node2vec has seen the whole graph. Overlay links are not part of Wikipedia, so we always report the result without them next to it.""",
+        notes="""[tests/; notebook sections 1 and 5]
+SAY: Limitations. People and navigators do not see the same information. Human numbers come from finished games only. Node2vec has seen the whole graph. And this is one snapshot of 4,604 articles from 2007.
+SAY: Next we would learn the navigator from the 51,000 human paths, use the position of a link on the page, which people clearly use, and test on today's Wikipedia.
+SAY: How we checked our numbers: 17 unit tests on small graphs where the answer is known, our distances are identical to the matrix shipped with the dataset, and the demo's navigators reproduce the Python routes in 160 of 160 checks.
+IF ASKED about size: English Wikipedia has about 7 million articles, so roughly 1,500 times more.""",
     ),
+
+    # ------------------------------------------------------- contributions
     dict(
-        who="Dilksh", kind="two",
-        kicker="Conclusions",
-        title="What we found, and what is our own",
-        cols=[
-            ("What we found", [
-                "Wikipedia is a small world (3.2 clicks), and greedy routing on meaning finds short paths with local information only.",
-                "People beat plain greedy-text (5.3 against 6.7 clicks); copying their hub strategy closes most of the gap (5.6).",
-                "Random long links do not help on Wikipedia, which has them already. Near links in meaning do.",
-                "In meaning-space with complete local links, Kleinberg's optimum appears near α = 1.",
-                "People go out to hubs, then home in, and give up on targets with few incoming links.",
-            ]),
-            ("What is our own", [
-                "Kleinberg's experiment rebuilt in meaning-space.",
-                "Expected traffic: a hub null model over the games actually played.",
-                "The text + hubs navigator, designed from the measured human strategy.",
-                "A lattice simulator that stores nothing, up to 9 × 10⁸ nodes.",
-                "A demo that runs every navigator live in the browser.",
-            ]),
-        ],
-        notes="""To sum up in five sentences. Wikipedia is a small world, and greedy routing on meaning finds short paths using only the links on the current page. People are better than plain greedy routing, and copying their hub strategy closes most of the gap. Random long-range links do not help on Wikipedia, because it already has them; links to near neighbours in meaning do. When we rebuild Kleinberg's model in meaning-space with complete local links, his optimum appears, near alpha 1, as the rank-based theory predicts. And people go out to hubs, then home in, and give up on targets that few articles link to.
-What is our own: the meaning-space version of Kleinberg's experiment, the expected-traffic null model, the text plus hubs navigator, a lattice simulator that reaches 9 times 10 to the 8 nodes, and the live demo.""",
+        who="All", kind="contrib",
+        kicker="Contributions",
+        title="Who did what, and who presents which part",
+        notes="""DILKSH (20 seconds): read the table. Each of us answers questions on our own part; the professor may ask anyone about any part.""",
     ),
 
     # ---------------------------------------------------------------- closing
     dict(
         who="All", kind="closing",
-        kicker="Thank you",
-        title="Questions? Give us two topics and we race them live.",
+        kicker="Tools and citations",
+        title="Thank you. Questions?",
         cols=[
             ("Tools (declaration)", [
                 "**GenAI:** Claude (Anthropic), through Claude Code, to write and refactor code, build the demo and draft the documentation and slides. The group reviewed the design and the interpretation and is responsible for them.",
                 "**Libraries:** numpy, scipy, pandas, networkx, matplotlib, scikit-learn, sentence-transformers (all-MiniLM-L6-v2), node2vec, gensim, PyTorch, pytest, jupytext, nbconvert, python-pptx.",
             ]),
-            ("Data and reading", [
+            ("Data and papers", [
                 "**Data:** Wikispeedia, Stanford SNAP (West, Pineau & Precup, IJCAI 2009; West & Leskovec, WWW 2012).",
-                "Kleinberg, STOC 2000 · Easley & Kleinberg, ch. 20 · Liben-Nowell et al., PNAS 2005 · Grover & Leskovec, KDD 2016 · Reimers & Gurevych, EMNLP 2019 · Brandes 2001 · van der Maaten & Hinton, JMLR 2008.",
+                "Kleinberg, STOC 2000 · Easley & Kleinberg, ch. 20 · Watts & Strogatz, Nature 1998 · Blondel et al. (Louvain), 2008 · Liben-Nowell et al., PNAS 2005 · Grover & Leskovec, KDD 2016 · Reimers & Gurevych, EMNLP 2019 · Brandes 2001.",
             ]),
         ],
-        demo=dict(label="Play it yourself, or race the audience's pair", scene=dict(tab="race", show="sp,human,text,hub", ov=0)),
-        notes="""DILKSH closes; questions go to whoever owns the part.
-Thank you. On the slide is what we used: the dataset, the libraries, the papers, and the GenAI tool, which helped us write code, build the demo and draft the documentation; the design and the interpretation are ours.
-DEMO (press D): ask the audience for two topics, type them into Start and Target, press Enter, then Space to race. Or let a volunteer play a pair in "Play it yourself" (key 2).""",
+        demo=dict(label="Race the audience's pair", scene=dict(tab="race", show="sp,human,text,hub", ov=0),
+                  do="Type the two topics in Start and Target, press Enter, then Space."),
+        notes="""DILKSH closes; questions go to whoever presented that part.
+SAY: Thank you. On the slide are the tools, data and papers we used, including the GenAI tool and what we used it for. We are happy to take questions, or to race any two topics you give us.
+DO (press D): type the two topics in Start and Target (pick from the suggestions), press Enter, then Space.""",
     ),
 ]

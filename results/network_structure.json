@@ -1,0 +1,80 @@
+{
+ "nodes": 4604,
+ "edges": 119772,
+ "mean_out_degree": 26.014769765421374,
+ "density": 0.005651698841064821,
+ "reciprocity": 0.22100323948836123,
+ "in_degree": {
+  "median": 8.0,
+  "max": 1551,
+  "max_article": "United States",
+  "zero": 474
+ },
+ "out_degree": {
+  "median": 19.0,
+  "max": 294,
+  "max_article": "United States",
+  "zero": 17
+ },
+ "share_of_links_into_top_1pct": 0.18672143739772235,
+ "share_of_links_out_of_top_1pct": 0.06365427645860468,
+ "top_in_degree": [
+  [
+   "United States",
+   1551
+  ],
+  [
+   "United Kingdom",
+   972
+  ],
+  [
+   "France",
+   959
+  ],
+  [
+   "Europe",
+   933
+  ],
+  [
+   "World War II",
+   751
+  ],
+  [
+   "England",
+   751
+  ],
+  [
+   "Germany",
+   743
+  ],
+  [
+   "India",
+   611
+  ]
+ ],
+ "strong_components": 531,
+ "largest_scc": 4051,
+ "weak_components": 14,
+ "connected_pairs": 0.8771257573300985,
+ "mean_shortest_path": 3.202522563331053,
+ "diameter": 9,
+ "random_graph": {
+  "connected_pairs": 1.0,
+  "mean_shortest_path": 2.8835500041241566,
+  "diameter": 4,
+  "clustering": 0.011372501517296763
+ },
+ "clustering": 0.2742269574733856,
+ "degree_assortativity_undirected": -0.11585226080099018,
+ "communities": 21,
+ "modularity": 0.3724111762383271,
+ "nmi_with_top_category": 0.24225328733989243,
+ "remove_5pct_hubs": {
+  "connected_pairs": 0.8456330575733308,
+  "mean_shortest_path": 3.886649939461564
+ },
+ "remove_5pct_random": {
+  "connected_pairs": 0.8723128090641423,
+  "mean_shortest_path": 3.239773775087031
+ }
+}

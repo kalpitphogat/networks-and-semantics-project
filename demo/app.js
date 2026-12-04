@@ -281,15 +281,23 @@ function render() {
       `<span class="note">${note}</span>${status}</div>` +
       (route ? `<div class="path">${chips(route, col)}</div>` : "") + `</div>`;
   };
+  // presenter mode shows only the ticked routes; one button brings back the others
+  const stage = document.documentElement.classList.contains("stage"), brief = stage && !state.allCards;
+  let hidden = 0;
   for (const a of APPROACHES) {
+    if (brief && !state.shown.has(a.id) && routes[a.id] !== undefined) { hidden++; if (a.id !== "sp") continue; }
     let note = a.note;
     if (a.id === "ov") note = `k = ${$("ovK").value} extra links per article, &alpha; = ${(+$("ovA").value).toFixed(2)}, by ${$("ovMode").selectedOptions[0].text}`;
-    html += card(a.id, a.name, a.color, note, routes[a.id]);
-    if (a.id === "sp" && state.human)
+    if (!(brief && !state.shown.has(a.id))) html += card(a.id, a.name, a.color, note, routes[a.id]);
+    if (a.id === "sp" && state.human && brief && !state.shown.has("human")) hidden++;
+    else if (a.id === "sp" && state.human)
       html += card("human", "People: most common path", "--s8",
                    `${state.humanPaths[0].count} of ${g.fin.length} completed games`, state.human);
   }
+  if (stage && (hidden || state.allCards))
+    html += `<button class="morenav" data-more="1">${state.allCards ? "Show only the ticked routes" : `+ ${hidden} other route${hidden === 1 ? "" : "s"} (tick to add)`}</button>`;
   $("routes").innerHTML = html;
+  $("race").classList.toggle("ovshown", state.shown.has("ov"));
 
   // human games: completed and abandoned are reported separately
   let h = `<div class="cardhead"><h2>What people did on this pair</h2></div>`;
@@ -509,6 +517,7 @@ $("examples").onchange = (e) => { if (e.target.value) setPair(...e.target.value.
 const reOverlay = () => { stopRace(); $("ovAout").textContent = (+$("ovA").value).toFixed(2); if (state.s >= 0 && state.t >= 0) { compute(); render(); } };
 for (const id of ["ovOn", "ovK", "ovMode", "ovA"]) $(id).addEventListener("input", reOverlay);
 $("ovSeed").onclick = () => { state.ovSeed++; reOverlay(); };
+$("routes").addEventListener("click", (e) => { if (e.target.dataset.more) { state.allCards = !state.allCards; render(); } });
 $("routes").addEventListener("change", (e) => {
   const id = e.target.dataset.show; if (!id) return;
   if (e.target.checked) state.shown.add(id); else state.shown.delete(id);

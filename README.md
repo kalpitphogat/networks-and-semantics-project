@@ -21,7 +21,7 @@ whether extra long-range links help in the way Kleinberg's small-world model pre
 | `scripts/` | The pipeline (prepare, run notebook, build demo) and the slide builder. |
 | `tests/` | 17 unit tests for the code every reported number depends on. |
 | `results/` | Tables (CSV), headline numbers (`summary.json`) and figures (`figures/`). |
-| `docs/slides.html` | **The slides** to present from: 18 slides, four per speaker, the live demo built in (key D), speaker notes (key N), a timer per speaker. Open in a browser. |
+| `docs/slides.html` | **The slides** to present from: 19 slides, four per speaker, the live demo built in (key D), speaker notes (key N), a timer per speaker. Open in a browser. |
 | `docs/slides.pptx` | The same slides for PowerPoint or Google Slides, with speaker notes. |
 | `docs/presentation_guide.md` | Running order of the 30-minute presentation, how to run slides and demo, likely questions. |
 
@@ -49,6 +49,17 @@ behind the notebook, so on some pairs the demo's node2vec route differs from the
 ## Findings
 
 All numbers are produced by the notebook; the section is given in brackets.
+
+**The network [`scripts/05_network_structure.py`].** A node is an article (4,604), an edge a link on its page
+(119,772, directed; 22% reciprocated). Degrees are heavy-tailed: the top 1% of articles receive 19% of all links
+(*United States*: 1,551 incoming), and 474 articles (10%) have no incoming link, which is why 12% of ordered pairs
+have no path. It is a small world: mean shortest path 3.2 and diameter 9 (a random graph with the same nodes and
+edges: 2.9 and 4), clustering 0.27 (random: 0.011); 88% of articles form one strongly connected core. Louvain finds 21
+communities (modularity 0.37), each around a regional or topical hub, which agree only weakly with Wikipedia's
+categories (NMI 0.24). Removing the best-connected 5% of articles raises the mean path from 3.2 to 3.9 clicks;
+removing a random 5% leaves it at 3.2.
+
+![Degree distributions](results/figures/16_degree_distribution.png)
 
 **Warm-up: Kleinberg's lattice [2].** Greedy routing with one long-range link per node (P ∝ d^-α) is fastest near
 α = 2. On a 30,001 × 30,001 lattice it needs 176 steps at α = 2, 988 at α = 0 and 13,895 at α = 4. On finite lattices
@@ -149,6 +160,7 @@ python scripts/01_prepare.py       # download, embeddings, distances, 2-D map   
 python scripts/02_run_notebook.py  # run every experiment, write results/          (about 10 minutes; --fresh: 25)
 python scripts/03_build_demo.py    # export demo/data/ for the browser demo
 python scripts/04_build_slides.py  # docs/slides.html and docs/slides.pptx from scripts/slides_content.py
+python scripts/05_network_structure.py  # degrees, small world, communities, robustness (figures 16 to 18)
 python -m pytest                   # 17 tests
 ```
 
@@ -170,6 +182,8 @@ passed 160 of 160 checks.
   * R. West, J. Pineau, D. Precup. *Wikispeedia: an online game for inferring semantic distances between concepts.* IJCAI 2009.
   * R. West, J. Leskovec. *Human wayfinding in information networks.* WWW 2012.
   * J. Kleinberg. *The small-world phenomenon: an algorithmic perspective.* STOC 2000.
+  * D. Watts, S. Strogatz. *Collective dynamics of 'small-world' networks.* Nature 1998.
+  * V. Blondel, J.-L. Guillaume, R. Lambiotte, E. Lefebvre. *Fast unfolding of communities in large networks.* J. Stat. Mech. 2008.
   * D. Easley, J. Kleinberg. *Networks, Crowds, and Markets*, ch. 20. Cambridge University Press, 2010.
   * D. Liben-Nowell, J. Novak, R. Kumar, P. Raghavan, A. Tomkins. *Geographic routing in social networks.* PNAS 2005.
   * A. Grover, J. Leskovec. *node2vec: scalable feature learning for networks.* KDD 2016.

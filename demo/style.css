@@ -159,3 +159,8 @@ footer { padding: .4rem 1.6rem 1.6rem; color: var(--muted); font-size: .833rem; 
 .stage #play .grid2 > .card { margin-bottom: 0; }
 .embed header .brand { display: none; }
 .embed .stage-only-hide, .embed #stageBtn { display: none; }
+
+/* presenter mode, simpler: no overlay controls unless the overlay route is shown, no swap button */
+.stage #race:not(.ovshown) .controls .row.small { display: none; }
+.stage #swap { display: none; }
+.morenav { width: 100%; margin-bottom: .53rem; border-style: dashed; color: var(--ink2); background: transparent; }

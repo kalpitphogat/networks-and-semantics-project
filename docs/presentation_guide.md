@@ -1,27 +1,31 @@
 # Presentation guide
 
-A 30-minute plan for four speakers with equal parts, how to run the slides and the live demo, and the questions we
+A 25-minute plan for four speakers with equal parts, how to run the slides and the live demo, and the questions we
 should expect. Every number comes from `notebooks/Navigating_Wikipedia.ipynb`; the section is given in brackets.
 
-## Running order (30 minutes, four equal parts)
+## Running order (Saturday 5 December, 13:00 to 13:40, R102)
 
-18 slides: a title slide, **four content slides per person**, and a closing slide. Each person also has two live
-demo moments. The title and the closing slide belong to everyone (Lakshya opens, Dilksh closes).
+40 minutes: **25 to present and demo, 15 for questions**. Set up in the five minutes before (12:55). The order follows
+the course brief: problem, network setup, network analysis, method and demo, findings, own contribution, limitations,
+contributions, tools.
+
+19 slides: a title slide, **four slides per person**, a contributions slide and a tools slide. Each person has one
+live demo. Lakshya opens, Dilksh closes.
 
 | Time | Speaker | Slides | Part | Live demo (press D on the slide) |
 |---|---|---|---|---|
-| 0:00 to 0:01 | Lakshya opens | 1 | Title, who presents what | |
-| 0:01 to 0:08 | **1. Lakshya** | 2 to 5 | The question and the data; Kleinberg's model; our lattice simulation; the navigators we built | Brain → Telephone (shortest path and people); Small-world lab at α = 0, 4, 2 |
-| 0:08 to 0:15 | **2. Kalpit** | 6 to 9 | Path length on random pairs; against people; overlay on Wikipedia; Kleinberg rebuilt in meaning-space (our main result) | Race of people against the navigators; overlay slider on *Eric Clapton → Europium* |
-| 0:15 to 0:22 | **3. Pushkar** | 10 to 13 | Hubs and expected traffic; topic drift; the text + hubs navigator; completed and abandoned games | Topic drift chart; what the 1,004 who gave up on Brain → Telephone did |
-| 0:22 to 0:29 | **4. Dilksh** | 14 to 17 | Surprising links; topical diameter; checks and limits; conclusions | *Cricket → Black hole*; *Scheme programming language → Rio Tinto Group* |
-| 0:29 to 0:30 | Dilksh closes | 18 | Thank you, tools declaration, questions | Audience picks two topics, or plays a pair |
+| 0:00 to 0:30 | Lakshya opens | 1 | Title, who presents what | |
+| 0:30 to 6:30 | **1. Lakshya** | 2 to 5 | The problem; the network setup (node, edge, why); Kleinberg's theory; our lattice simulation | Small-world lab: α = 0, 4, 2 |
+| 6:30 to 12:30 | **2. Kalpit** | 6 to 9 | Network analysis: degree distribution; small world (paths, diameter, clustering, random walk); centrality and hubs; robustness and communities | Shortest path against a random walk |
+| 12:30 to 18:30 | **3. Pushkar** | 10 to 13 | The method (navigators); results on random pairs; against people; abandoned games | Race: people against the navigators, then an audience pair |
+| 18:30 to 24:30 | **4. Dilksh** | 14 to 17 | Findings: topic drift, the overlay; our own contribution (Kleinberg in meaning-space); limitations and next steps | Topic drift chart |
+| 24:30 to 25:00 | Dilksh closes | 18, 19 | Contributions table; tools and citations; questions | Audience pair, if time |
 
-Each part is 7 minutes. The footer of every slide shows a timer for the current speaker (it turns red after 7:00).
+Each part is about 6 minutes; the footer timer turns red after 6:00. The professor may ask anyone about any part, so
+everyone should read all the speaker notes, not only their own.
 
-Each member should be able to answer questions on their own part **and** explain how greedy routing works. The
-speaker notes of every slide (key N in the HTML deck, the notes pane in PowerPoint) say what to say and answer the
-likely questions for that slide.
+**Before Saturday:** fill in who did what in `CONTRIB` in `scripts/slides_content.py` and rebuild
+(`python scripts/04_build_slides.py`); slide 18 says "(to fill in)" until then.
 
 ## Running the slides
 
@@ -126,6 +130,27 @@ which only takes the values 2 to 9 and gave no effect [6a].
 Kleinberg's model starts from a grid with *no* long links. Wikipedia already has them: a biography links to a
 country in passing [9]. What Wikipedia lacks, from the point of view of a meaning-guided navigator, is complete
 short-range links. Once we supply complete local links ourselves, the Kleinberg effect appears [6b].
+
+**Is the degree distribution a power law?**
+It is heavy-tailed: the top 1% of articles receive 19% of all links, and the curve is roughly straight on log-log
+axes. We did not fit or test a power law, and with 4,604 nodes we would not claim one. A random graph of the same
+size has no article with more than 45 incoming links; *United States* has 1,551.
+
+**What makes it a small world?**
+Short paths and high clustering together (Watts and Strogatz). Mean shortest path 3.2 against 2.9 in a random graph
+with the same nodes and edges; clustering coefficient 0.27 against 0.011.
+
+**What are the communities, and how did you find them?**
+Louvain modularity maximisation on the undirected graph: 21 communities, modularity 0.37. Each is built around a hub
+(*United States*, *India*, *Earth*, *Internet*) and mixes the geography, history and people of one region or theme,
+so they agree only weakly with Wikipedia's own categories (normalised mutual information 0.24).
+
+**Why does removing hubs hurt more than removing random articles?**
+Most shortest paths run through hubs (negative degree assortativity, -0.12: hubs link to small articles). Removing
+the best-connected 5% raises the mean path from 3.2 to 3.9 clicks; a random 5% leaves it at 3.2.
+
+**Did you use the Laplacian or the spectrum?**
+No. Spectral clustering would be a natural comparison for the Louvain communities; we list it as a next step.
 
 **How did you choose the hub-bonus parameters?**
 By grid search on 2,000 random pairs drawn with a different seed from every evaluation set [4]. The best setting does
