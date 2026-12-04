@@ -34,7 +34,7 @@ Open `demo/index.html` (double-click; no server needed). Use the *Light / dark* 
    * Look at the *Topic drift* chart: similarity to the target for each ticked route.
 2. **Give the audience the choice.** Press *Random pair*, or type the two examples from the brief
    (*Mahatma Gandhi → Photosynthesis*, *Cricket → Black hole*; both are in the *Examples* list). For human paths,
-   press *Random pair people played*.
+   press *Pair people played* (key H).
 3. **Overlay.** Find a pair where greedy-text is slow (press *Random pair* until it needs 10 clicks or more). Set
    k = 8 and move α from 0 to 3. At α = 0 the overlay link, if used at all, is a wild jump. At α = 2 or 3 the overlay
    links are near neighbours in meaning and the route usually shortens. Overlay hops are drawn dashed and labelled.

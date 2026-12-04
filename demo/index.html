@@ -17,7 +17,8 @@
     <button data-tab="play">Play it yourself</button>
     <button data-tab="lattice">Small-world lab</button>
     <button data-tab="findings">Findings</button>
-    <button id="theme" title="switch between light and dark">Light / dark</button>
+    <button id="stageBtn" title="large type that fits one screen, for presenting (key P)">Present</button>
+    <button id="theme" title="switch between light and dark (key T)">Light / dark</button>
   </nav>
 </header>
 
@@ -29,11 +30,12 @@
       <label>Start <input id="src" list="articles" autocomplete="off" placeholder="type an article"></label>
       <span class="arrow">&rarr;</span>
       <label>Target <input id="dst" list="articles" autocomplete="off" placeholder="type an article"></label>
-      <button id="go" class="primary">Find paths</button>
+      <button id="go">Find paths</button>
+      <button id="runRace" class="primary" title="replay the ticked routes click by click (Space)">&#9654; Race</button>
       <button id="swap" title="swap start and target">&#8646;</button>
       <span class="sep"></span>
       <button id="rnd">Random pair</button>
-      <button id="rndHuman">Random pair people played</button>
+      <button id="rndHuman" title="a random pair that at least three people completed">Pair people played</button>
       <select id="examples"><option value="">Examples&hellip;</option></select>
     </div>
     <div class="row small">
@@ -137,6 +139,7 @@
 </section>
 </main>
 
+<div id="keys" class="keys"><b>Keys</b> Space race &middot; R random pair &middot; H pair people played &middot; 1&ndash;4 tabs &middot; T light/dark &middot; P presenter mode</div>
 <footer>
   Data: Wikispeedia (West, Pineau &amp; Precup 2009; West &amp; Leskovec 2012), from SNAP. Every navigator on this page runs live in
   your browser and sees only the links of the article it stands on. <span id="selftest"></span>

@@ -207,7 +207,11 @@ const APPROACHES = [
   { id: "rw", name: "Random walk", color: "--muted", note: "baseline: a random link each step", on: false },
 ];
 const state = { s: -1, t: -1, routes: {}, shown: new Set(APPROACHES.filter((a) => a.on).map((a) => a.id).concat("human")),
-                ovSeed: 1, hover: -1 };
+                ovSeed: 1, hover: -1, anim: null, raced: false };
+let animTimer = null;
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 15;
+/* While the race is animated only the first state.anim clicks of every route are shown. */
+const vis = (route) => (state.anim === null || !route ? route : { ...route, pages: route.pages.slice(0, state.anim + 1) });
 
 function compute() {
   const { s, t } = state, r = {};
@@ -237,7 +241,7 @@ function compute() {
 }
 
 function chips(route, color, maxShow = 14) {
-  const p = route.pages, parts = [];
+  const p = route.pages, parts = [], fresh = state.anim !== null && route.live ? p.length - 1 : -1;
   const hide = p.length > maxShow ? [8, p.length - 4] : null;
   for (let i = 0; i < p.length; i++) {
     if (hide && i === hide[0]) parts.push(`<span class="more">&hellip; ${hide[1] - hide[0]} more pages &hellip;</span>`);
@@ -246,7 +250,7 @@ function chips(route, color, maxShow = 14) {
       const ov = route.ovHops.includes(i - 1);
       parts.push(`<span class="hop${ov ? " ov" : ""}" title="${ov ? "overlay link" : "link"}">${ov ? "&#10230; overlay &#10230;" : "&rarr;"}</span>`);
     }
-    parts.push(`<span class="chip${i === 0 || i === p.length - 1 ? " end" : ""}" data-n="${p[i]}" style="--c:${color}">${esc(W.names[p[i]])}</span>`);
+    parts.push(`<span class="chip${i === 0 || i === p.length - 1 ? " end" : ""}${i === fresh && i > 0 ? " new" : ""}" data-n="${p[i]}" style="--c:${color}">${esc(W.names[p[i]])}</span>`);
   }
   return parts.join("");
 }
@@ -260,12 +264,17 @@ function render() {
     `<span class="stat">people: <b>${g.fin.length}</b> completed, <b>${g.aba.length}</b> abandoned</span>`;
 
   let html = "";
-  const card = (id, name, color, note, route) => {
-    if (route === undefined) return "";
+  const places = racePlaces();
+  const card = (id, name, color, note, full) => {
+    if (full === undefined) return "";
     const col = `var(${color})`;
     const on = state.shown.has(id);
+    const running = on && full && state.anim !== null && full.pages.length - 1 > state.anim;
+    const route = on && full ? { ...vis(full), live: running } : full;
+    const place = on && !running && places.has(id) ? `<span class="place">${places.get(id)}</span>` : "";
     const status = !route ? `<span class="clicks fail">no path exists</span>`
-      : route.success ? `<span class="clicks">${route.clicks} click${route.clicks === 1 ? "" : "s"}${route.back ? ` <span class="note">(${route.back} back)</span>` : ""}</span>`
+      : running ? `<span class="clicks run">click ${state.anim}&hellip;</span>`
+      : route.success ? place + `<span class="clicks">${route.clicks} click${route.clicks === 1 ? "" : "s"}${route.back ? ` <span class="note">(${route.back} back)</span>` : ""}</span>`
       : `<span class="clicks fail">not reached in ${route.clicks} clicks</span>`;
     return `<div class="route${on ? "" : " off"}" style="--c:${col}"><div class="head">` +
       `<label class="check"><input type="checkbox" data-show="${id}" ${on ? "checked" : ""}><span class="name">${name}</span></label>` +
@@ -284,7 +293,7 @@ function render() {
 
   // human games: completed and abandoned are reported separately
   let h = `<div class="cardhead"><h2>What people did on this pair</h2></div>`;
-  if (!g.fin.length && !g.aba.length) h += `<p class="hint">Nobody played this exact pair. Try &ldquo;Random pair people played&rdquo;.</p>`;
+  if (!g.fin.length && !g.aba.length) h += `<p class="hint">Nobody played this exact pair. Try &ldquo;Pair people played&rdquo;.</p>`;
   if (g.fin.length) {
     const cl = g.fin.map((p) => p.length - 1);
     h += `<h3>Completed games: ${g.fin.length} &middot; median ${median(cl)} clicks &middot; best ${Math.min(...cl)} &middot; worst ${Math.max(...cl)}</h3>`;
@@ -303,20 +312,48 @@ function render() {
   drawMap(); drawDrift();
 }
 
-function shownRoutes() {
-  const list = [];
+function shownRoutes(full = false) {
+  const list = [], v = full ? (r) => r : vis;
   for (const a of APPROACHES) {
-    if (state.shown.has(a.id) && state.routes[a.id]) list.push({ name: a.name, color: css(a.color), route: state.routes[a.id] });
-    if (a.id === "sp" && state.shown.has("human") && state.human) list.push({ name: "People (most common)", color: css("--s8"), route: state.human });
+    if (state.shown.has(a.id) && state.routes[a.id]) list.push({ id: a.id, name: a.name, color: css(a.color), route: v(state.routes[a.id]) });
+    if (a.id === "sp" && state.shown.has("human") && state.human) list.push({ id: "human", name: "People (most common)", color: css("--s8"), route: v(state.human) });
   }
   return list;
 }
 
+/* The race: every ticked route advances one click per beat, drawn on the map and in the cards.
+   Finishing order is shown once a race has been run (the shortest path is the reference, not a runner). */
+function racePlaces() {
+  const m = new Map();
+  if (!state.raced) return m;
+  const done = shownRoutes(true).filter((r) => r.id !== "sp" && r.route && r.route.success);
+  for (const r of done) {
+    const k = 1 + done.filter((o) => o.route.clicks < r.route.clicks).length;
+    m.set(r.id, k === 1 ? "1st" : k === 2 ? "2nd" : k === 3 ? "3rd" : k + "th");
+  }
+  return m;
+}
+function stopRace() { clearTimeout(animTimer); state.anim = null; }
+function race() {
+  stopRace();
+  if (state.s < 0 || state.t < 0) return;
+  const longest = Math.max(0, ...shownRoutes(true).filter((r) => r.route).map((r) => r.route.pages.length - 1));
+  if (!longest) return;
+  state.anim = 0; state.raced = true; render();
+  const tick = () => {
+    state.anim++;
+    if (state.anim >= longest) { state.anim = null; render(); return; }
+    render();
+    animTimer = setTimeout(tick, state.anim < 12 ? 650 : 70);     // slow while it matters, then fast-forward
+  };
+  animTimer = setTimeout(tick, 650);
+}
+
 /* map */
 const map = $("map"), mctx = map.getContext("2d");
-let base = null, mapW = 0, mapH = 0;
-const PAD = 14;
-const px = (u) => [PAD + XY[2 * u] / 65535 * (mapW - 2 * PAD), PAD + XY[2 * u + 1] / 65535 * (mapH - 2 * PAD)];
+let base = null, mapW = 0, mapH = 0, box = { x: 0, y: 0, w: 0, h: 0 };
+const PAD = 14, ASPECT = 1.25;
+const px = (u) => [box.x + XY[2 * u] / 65535 * box.w, box.y + XY[2 * u + 1] / 65535 * box.h];
 const catCount = new Array(W.topNames.length).fill(0);
 for (let u = 0; u < N; u++) catCount[TOPCAT[u]]++;
 const mainCats = catCount.map((c, i) => [c, i]).sort((a, b) => b[0] - a[0]).slice(0, 7).map((x) => x[1]);
@@ -324,6 +361,8 @@ const catVar = (c) => { const k = mainCats.indexOf(c); return k < 0 ? "--dot" : 
 function drawBase() {
   const dpr = window.devicePixelRatio || 1, r = map.getBoundingClientRect();
   mapW = r.width; mapH = r.height;
+  const aw = Math.max(0, mapW - 2 * PAD), ah = Math.max(0, mapH - 2 * PAD), bw = Math.min(aw, ah * ASPECT);
+  box = { x: PAD + (aw - bw) / 2, y: PAD + (ah - bw / ASPECT) / 2, w: bw, h: bw / ASPECT };
   map.width = mapW * dpr; map.height = mapH * dpr;
   base = document.createElement("canvas"); base.width = map.width; base.height = map.height;
   const b = base.getContext("2d"); b.scale(dpr, dpr);
@@ -333,13 +372,14 @@ function drawBase() {
     const isMain = mainCats.includes(TOPCAT[u]);
     if (isMain !== pass) continue;
     b.fillStyle = css(catVar(TOPCAT[u]));
-    const [x, y] = px(u); b.beginPath(); b.arc(x, y, 1.9, 0, 6.3); b.fill();
+    const [x, y] = px(u); b.beginPath(); b.arc(x, y, Math.max(1.9, box.w / 330), 0, 6.3); b.fill();
   }
   $("legend").innerHTML = mainCats.map((c) => `<span><i style="background:var(${catVar(c)})"></i>${esc(W.topNames[c])}</span>`).join("") +
     `<span><i style="background:var(--dot)"></i>other categories</span>`;
 }
 function drawMap() {
-  if (!base || Math.abs(map.getBoundingClientRect().width - mapW) > 1) drawBase();
+  const mr = map.getBoundingClientRect();
+  if (!base || Math.abs(mr.width - mapW) > 1 || Math.abs(mr.height - mapH) > 1) drawBase();
   const dpr = window.devicePixelRatio || 1;
   mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.drawImage(base, 0, 0); mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const surf = css("--surface"), ink = css("--ink");
@@ -360,7 +400,7 @@ function drawMap() {
     const [x, y] = px(u);
     mctx.fillStyle = ink; mctx.strokeStyle = surf; mctx.lineWidth = 2;
     mctx.beginPath(); mctx.arc(x, y, 6, 0, 6.3); mctx.fill(); mctx.stroke();
-    mctx.font = "600 13px system-ui, sans-serif"; mctx.lineWidth = 4;
+    mctx.font = `600 ${Math.round(rem() * 0.87)}px system-ui, sans-serif`; mctx.lineWidth = 4;
     const tw = mctx.measureText(text).width, tx = x + 10 + tw > mapW ? x - 10 - tw : x + 10;
     mctx.strokeText(text, tx, y - 8); mctx.fillText(text, tx, y - 8);
   };
@@ -392,7 +432,9 @@ map.addEventListener("click", (ev) => {
 
 /* small SVG line chart with a hover read-out */
 function lineChart(el, series, o = {}) {
-  const Wd = el.clientWidth || 600, H = el.classList.contains("tall") ? 340 : 230, m = { l: 46, r: o.right || 16, t: 12, b: 34 };
+  const tall = el.classList.contains("tall"), stage = document.documentElement.classList.contains("stage");
+  const Wd = el.clientWidth || 600, H = stage ? Math.max(150, Math.round(innerHeight * (tall ? 0.42 : 0.2))) : (tall ? 340 : 230);
+  const m = { l: 46, r: o.right || 16, t: 12, b: 34 };
   const xs = series.flatMap((s) => s.pts.map((p) => p[0])), ys = series.flatMap((s) => s.pts.map((p) => p[1]));
   if (!xs.length) { el.innerHTML = `<p class="hint">${o.empty || "Nothing to show yet."}</p>`; return; }
   const tr = o.logY ? Math.log10 : (v) => v;
@@ -418,7 +460,7 @@ function lineChart(el, series, o = {}) {
   }
   let leg = "";
   if (series.length > 1 && !o.endLabels) leg = `<div class="legend">${series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>`;
-  el.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" preserveAspectRatio="none">${g}</svg>${leg}`;
+  el.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" style="height:${H}px" preserveAspectRatio="none">${g}</svg>${leg}`;
 }
 function drawDrift() {
   const series = shownRoutes().filter((r) => r.route.pages.length <= 40).map(({ name, color, route }) => ({
@@ -431,6 +473,7 @@ function drawDrift() {
 
 /* controls */
 function setPair(s, t) {
+  stopRace(); state.raced = false;
   state.s = s; state.t = t;
   $("src").value = s >= 0 ? W.names[s] : ""; $("dst").value = t >= 0 ? W.names[t] : "";
   if (s >= 0 && t >= 0 && s !== t) { compute(); render(); } else drawMap();
@@ -457,18 +500,19 @@ function randomPair() {
 $("articles").innerHTML = W.names.map((n) => `<option value="${esc(n)}">`).join("");
 $("examples").innerHTML += W.examples.map(([s, t]) => `<option value="${s},${t}">${esc(W.names[s])} → ${esc(W.names[t])}</option>`).join("");
 $("go").onclick = fromInputs;
+$("runRace").onclick = race;
 for (const id of ["src", "dst"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") fromInputs(); });
 $("swap").onclick = () => setPair(state.t, state.s);
 $("rnd").onclick = () => setPair(...randomPair());
 $("rndHuman").onclick = () => { const k = popular[Math.floor(Math.random() * popular.length)]; setPair(Math.floor(k / N), k % N); };
 $("examples").onchange = (e) => { if (e.target.value) setPair(...e.target.value.split(",").map(Number)); e.target.value = ""; };
-const reOverlay = () => { $("ovAout").textContent = (+$("ovA").value).toFixed(2); if (state.s >= 0 && state.t >= 0) { compute(); render(); } };
+const reOverlay = () => { stopRace(); $("ovAout").textContent = (+$("ovA").value).toFixed(2); if (state.s >= 0 && state.t >= 0) { compute(); render(); } };
 for (const id of ["ovOn", "ovK", "ovMode", "ovA"]) $(id).addEventListener("input", reOverlay);
 $("ovSeed").onclick = () => { state.ovSeed++; reOverlay(); };
 $("routes").addEventListener("change", (e) => {
   const id = e.target.dataset.show; if (!id) return;
   if (e.target.checked) state.shown.add(id); else state.shown.delete(id);
-  render();
+  stopRace(); render();
 });
 document.addEventListener("mouseover", (e) => {
   const n = e.target.dataset && e.target.dataset.n;
@@ -572,7 +616,7 @@ function latDraw() {
     else { lctx.strokeStyle = css("--s1"); const [x1, y1] = P(p[i]), [x2, y2] = P(p[i + 1]); lctx.beginPath(); lctx.moveTo(x1, y1); lctx.lineTo(x2, y2); lctx.stroke(); }
   }
   const mark = (u, text) => { if (u < 0) return; const [x, y] = P(u); lctx.fillStyle = css("--ink"); lctx.strokeStyle = css("--surface"); lctx.lineWidth = 2;
-    lctx.beginPath(); lctx.arc(x, y, 6, 0, 6.3); lctx.fill(); lctx.stroke(); lctx.font = "600 13px system-ui"; lctx.lineWidth = 4;
+    lctx.beginPath(); lctx.arc(x, y, 6, 0, 6.3); lctx.fill(); lctx.stroke(); lctx.font = `600 ${Math.round(rem() * 0.87)}px system-ui`; lctx.lineWidth = 4;
     const tx = x + 9 + lctx.measureText(text).width > S ? x - 9 - lctx.measureText(text).width : x + 9, ty = y < 20 ? y + 18 : y - 8;
     lctx.strokeText(text, tx, ty); lctx.fillText(text, tx, ty); };
   mark(lat.s, "start"); mark(lat.t, "target");
@@ -694,12 +738,83 @@ function selfTest() {       // do the JavaScript navigators reproduce the Python
     for (const k of ["text", "link", "hub"]) { total++; if (got[k].join() === c[k].join()) ok++; else bad.push(`${k}:${c.s}->${c.t}`); }
     total++; if (got.sp.length - 1 === c.shortest) ok++; else bad.push(`sp:${c.s}->${c.t}`);
   }
-  const msg = `SELFTEST ${ok}/${total} routes identical to Python${bad.length ? " · differ: " + bad.join(" ") : ""}`;
+  const msg = `SELFTEST ${ok}/${total} checks pass (navigator routes identical to Python, shortest-path lengths equal)${bad.length ? " · differ: " + bad.join(" ") : ""}`;
   $("selftest").textContent = msg; document.title = msg;
 }
 
+/* ------------------------------------------- presenter mode, keys, scenes ---- */
+const params = new URLSearchParams(location.search), EMBED = params.has("embed");
+const redrawAll = () => {
+  base = null; drawMap(); drawDrift();
+  if ($("lattice").classList.contains("on")) { latDraw(); drawExp(); }
+};
+const driftCard = $("drift").closest(".card"), driftHome = driftCard.parentElement;
+function setStage(on) {
+  document.documentElement.classList.toggle("stage", on);
+  $("stageBtn").classList.toggle("on", on);
+  // presenter mode: the map gets the whole left column, the drift chart sits under the route cards
+  if (on) $("routes").after(driftCard); else driftHome.appendChild(driftCard);
+  requestAnimationFrame(redrawAll);
+}
+$("stageBtn").onclick = () => setStage(!document.documentElement.classList.contains("stage"));
+if (EMBED) document.documentElement.classList.add("embed");
+
+const TABS = ["race", "play", "lattice", "findings"];
+document.addEventListener("keydown", (e) => {
+  const t = e.target, typing = (t.tagName === "INPUT" && !["checkbox", "range", "button"].includes(t.type)) || t.tagName === "SELECT" || t.tagName === "TEXTAREA";
+  if (EMBED && (["PageDown", "PageUp"].includes(e.key) || (!typing && t.type !== "range" && ["ArrowRight", "ArrowLeft", "Escape"].includes(e.key)))) {
+    parent.postMessage({ type: "deck-key", key: e.key }, "*"); e.preventDefault(); return;      // the slides move on
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), tab = TABS.find((id) => $(id).classList.contains("on"));
+  if (k === " ") { if (t.tagName === "BUTTON") t.blur(); e.preventDefault(); if (tab === "race") race(); else if (tab === "lattice") $("lRoute").click(); }
+  else if (k === "r") { if (tab === "play") $("pNew").click(); else if (tab === "lattice") $("lRoute").click(); else { showTab("race"); $("rnd").click(); } }
+  else if (k === "h") { showTab("race"); $("rndHuman").click(); }
+  else if (["1", "2", "3", "4"].includes(k)) showTab(TABS[+k - 1]);
+  else if (k === "t") $("theme").click();
+  else if (k === "p" && !EMBED) $("stageBtn").click();
+  else if (k === "f" && EMBED) parent.postMessage({ type: "deck-key", key: "f" }, "*");
+});
+
+/* A scene sets the page up for one moment of the talk: which tab, which pair, which routes, overlay
+   and lattice settings, and whether to run the race. Used by ?tab=...&s=...&t=... and by the slides. */
+function applyScene(sc) {
+  stopRace();
+  if (sc.theme) document.documentElement.dataset.theme = sc.theme;
+  if (sc.ov !== undefined) $("ovOn").checked = !!+sc.ov;
+  if (sc.k) $("ovK").value = String(sc.k);
+  if (sc.mode) $("ovMode").value = sc.mode;
+  if (sc.a !== undefined) { $("ovA").value = String(sc.a); $("ovAout").textContent = (+sc.a).toFixed(2); }
+  if (sc.show) state.shown = new Set(Array.isArray(sc.show) ? sc.show : String(sc.show).split(","));
+  const s = sc.s ? lookup(sc.s) : state.s, t = sc.t ? lookup(sc.t) : state.t;
+  if (s >= 0 && t >= 0 && s !== t) setPair(s, t);
+  if (sc.ln) $("lN").value = String(sc.ln);
+  if (sc.la !== undefined) { $("lA").value = String(sc.la); $("lAout").textContent = (+sc.la).toFixed(2); }
+  if (sc.eclear) { expSeries.length = 0; $("eStatus").textContent = ""; }
+  if ((sc.ln || sc.la !== undefined) && lat.lr) latReset(false);
+  if (sc.tab) showTab(sc.tab);
+  if (sc.tab === "lattice" && (sc.ln || sc.la !== undefined)) $("lRoute").click();
+  if (sc.tab === "play") playStart(state.s, state.t);
+  requestAnimationFrame(() => { redrawAll(); if (sc.race && +sc.race) setTimeout(race, 300); });
+}
+/* Canvases redraw whenever their box changes (presenter mode, theme, window, a tab becoming visible). */
+let roTimer;
+const ro = new ResizeObserver(() => { clearTimeout(roTimer); roTimer = setTimeout(() => {
+  if ($("race").classList.contains("on")) { drawMap(); drawDrift(); }
+  if ($("lattice").classList.contains("on")) latDraw();
+}, 40); });
+ro.observe(map); ro.observe(lc);
+window.addEventListener("message", (e) => { if (e.data && e.data.type === "scene") applyScene(e.data.scene); });
+
 drawFindings();
 setPair(...W.examples[2]);
+if (params.has("stage") || EMBED) setStage(true);
+{
+  const sc = {};
+  for (const key of ["tab", "s", "t", "show", "ov", "k", "mode", "a", "ln", "la", "race"]) if (params.has(key)) sc[key] = params.get(key);
+  if (Object.keys(sc).length) applyScene(sc);
+}
+if (EMBED) parent.postMessage({ type: "demo-ready" }, "*");
 if (location.hash === "#selftest") selfTest();
 if (["#play", "#lattice", "#findings"].includes(location.hash)) showTab(location.hash.slice(1));
 if (location.hash === "#lattice-run") { showTab("lattice"); $("eN").value = "100"; $("eR").value = "500"; $("eRun").click(); }
