@@ -139,7 +139,7 @@ That ends my part. Kalpit now analyses the Wikipedia network itself.""",
         fig="results/figures/16_degree_distribution.png", fig_alt="In-degree and out-degree distributions against a random graph",
         notes="""[scripts/05_network_structure.py]
 SAY: First the degree distribution. The plot shows, for each k, the share of articles with at least k links, on log-log axes. Blue is Wikipedia, grey a random graph with the same number of nodes and edges.
-SAY: In the random graph every article has about 26 links in, and nobody has more than about 45. Wikipedia has a heavy tail: the top 1%, 46 articles, receive 19% of all links. United States alone has 1,551 incoming links. These hubs are mostly countries, regions and World War II.
+SAY: In the random graph nobody has more than 45 incoming links. Wikipedia has a heavy tail: the top 1%, 46 articles, receive 19% of all links. United States alone has 1,551 incoming links. These hubs are mostly countries, regions and World War II.
 SAY: The median article has only 8 incoming and 19 outgoing links. And 474 articles, 10%, have no incoming link at all: they cannot be reached. That is why 12% of pairs have no path.
 IF ASKED if it is a power law: the tail is heavy and roughly straight on log-log axes, but we did not fit or test a power law, and with 4,604 nodes we would not claim one.""",
     ),
@@ -156,10 +156,11 @@ IF ASKED if it is a power law: the tail is heavy and roughly straight on log-log
         demo=dict(label="Shortest path against a random walk", scene=dict(BT, show="sp,rw"),
                   do="Point at the shortest path (3 clicks) and the random walk (not reached in 100 clicks)."),
         notes="""[scripts/05_network_structure.py; notebook sections 1 and 5a]
-SAY: Paths. Between two connected articles the shortest path is 3.2 clicks on average, the longest (the diameter) 9. 88% of ordered pairs are connected, and 88% of the articles form one strongly connected core.
+SAY: Paths. Between two connected articles the shortest path is 3.2 clicks on average, the longest (the diameter) 9.
 SAY: Compared with a random graph of the same size, paths are almost as short (2.9) but the clustering coefficient is 0.27 instead of 0.01: two articles linked to the same article are often linked to each other. Short paths plus high clustering is the Watts-Strogatz small world.
 SAY: Short paths exist, but a random walk does not find them: it reaches the target in only 2% of pairs within 100 clicks.
 DO (press D): Brain to Telephone. The shortest path is 3 clicks, through Algorithm. The random walk wanders and does not arrive in 100 clicks.
+IF ASKED about connectivity: 88% of ordered pairs are connected, and 88% of the articles form one strongly connected core.
 IF ASKED which category is hardest to reach: IT and Science targets need about 3.5 clicks on average, countries only 2.5, because almost everything links to a country.""",
     ),
     dict(
@@ -174,9 +175,10 @@ IF ASKED which category is hardest to reach: IT and Science targets need about 3
         fig="results/figures/08_hubs.png", fig_alt="Observed human traffic against expected traffic, one dot per article",
         notes="""[notebook section 7]
 SAY: Which articles are central, and do people use them? United States lies on 16.8% of finished games; if everyone had taken a shortest path, it would be 9.2%.
-SAY: We compared human traffic per article with centrality measures. Spearman correlation: 0.82 with betweenness, 0.86 with PageRank, 0.85 with in-degree, and 0.86 with expected traffic.
-SAY: Expected traffic is our own measure: betweenness counted only over the games that were actually played. Plain betweenness counts all pairs, but people played some pairs over a thousand times, so this is the fair baseline. Each dot is an article: across, expected traffic; up, real human traffic. Dots above the line are over-used.
-SAY: People over-use broad topics that organise knowledge: Animal, Plant, North America. They under-use pages like Argentina or the century pages, which have many links but whose topic does not suggest the target.""",
+SAY: Human traffic per article follows centrality: Spearman correlation 0.86 with PageRank and with expected traffic.
+SAY: Expected traffic is our own measure: betweenness counted only over the games that were actually played. Each dot is an article: across, expected traffic; up, real human traffic. Dots above the line are over-used.
+SAY: People over-use broad topics that organise knowledge: Animal, Plant, North America. They under-use pages like Argentina or the century pages, which have many links but whose topic does not suggest the target.
+IF ASKED why not plain betweenness: it counts all pairs, but people played some pairs over a thousand times. Correlations: 0.82 betweenness, 0.86 PageRank, 0.85 in-degree, 0.86 expected traffic.""",
     ),
     dict(
         who="Kalpit", kind="fig",
@@ -189,9 +191,9 @@ SAY: People over-use broad topics that organise knowledge: Animal, Plant, North 
         ],
         fig="results/figures/18_robustness.png", fig_alt="Connectivity and path length when articles are removed, hubs first or at random",
         notes="""[scripts/05_network_structure.py]
-SAY: Robustness. We removed articles, either the best-connected first or at random, and measured what is left. Random removal hardly matters: removing 5% keeps the mean path at 3.2 clicks, and even 20% only gives 3.3. Removing the best-connected 5% raises it to 3.9, and 20% to 5.5; the share of connected pairs falls from 88% to 72%. Like other scale-free-looking networks, Wikipedia survives random failures but not the loss of its hubs.
+SAY: Robustness. We removed articles, either the best-connected first or at random, and measured what is left. Removing a random 5% keeps the mean path at 3.2 clicks; removing the best-connected 5% raises it to 3.9, and 20% to 5.5. Wikipedia survives random failures but not the loss of its hubs.
 SAY: Communities. Louvain finds 21 communities with modularity 0.37. Each is built around a hub: United States, India, the United Kingdom, France, Earth, the Internet. They agree only weakly with Wikipedia's own top-level categories (normalised mutual information 0.24): a community mixes the geography, history and people of one region.
-SAY: The degree assortativity is negative (-0.12): hubs link mostly to small articles, which is why they work as shortcuts.
+IF ASKED why hubs matter so much: degree assortativity is negative (-0.12), so hubs link mostly to small articles and act as shortcuts. With 20% of hubs removed, connected pairs fall from 88% to 72%.
 That ends my part. Pushkar now shows how our navigators use this network.""",
     ),
 
@@ -211,7 +213,8 @@ That ends my part. Pushkar now shows how our navigators use this network.""",
         ],
         notes="""[notebook sections 3 and 4]
 SAY: A navigator standing on a page sees only that page's links, and must decide which one is closest to the target. We tried three ways to judge closeness. Text: similarity of the article texts, from a sentence-transformers model. Links: node2vec embeddings of the graph; this one has seen the whole graph, so it is only a reference. Category: distance in Wikipedia's category tree.
-SAY: The greedy navigator clicks the unvisited link closest to the target. At a dead end it clicks back, which costs a click. It gives up after 100 clicks.
+SAY: An embedding turns each article into a list of numbers (384 for text), so that similar articles get similar lists; closeness is the cosine similarity of the two lists.
+SAY: The greedy navigator clicks the unvisited link closest to the target. It remembers where it has been, so it never goes round in circles. At a dead end it clicks back, which costs a click, as for a person. It gives up after 100 clicks.
 SAY: Text plus hubs is our own: following Kalpit's hub result, it adds a bonus for pages with many links.""",
     ),
     dict(
@@ -265,7 +268,8 @@ IF ASKED if it is fair: not fully. People read the page and know the world; the 
         notes="""[notebook section 11]
 SAY: Only 67% of games were finished. The further away the target, the more people give up: 92% finish when it is one click away, 17% when it is six.
 SAY: We ran greedy-text on exactly the same games. It also fails more on hard pairs, but much less: it still arrives in 66% at six clicks.
-SAY: What makes a pair hard is mostly the target's in-degree, as in Kalpit's part: abandoned games have targets with 12 incoming links (median), finished ones 28. So statistics from finished games flatter people.
+SAY: What makes a pair hard is mostly the target's in-degree, as in Kalpit's part: abandoned games have targets with 12 incoming links (median), finished ones 28. In the worst-linked fifth of targets only 46% of games are finished, in the best-linked fifth 83%.
+SAY: Quitting is not always failing: about a fifth of abandoned games end without a single click. Still, statistics from finished games flatter people.
 That ends my part. Dilksh now presents what surprised us and our own experiment.""",
     ),
 
