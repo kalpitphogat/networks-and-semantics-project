@@ -2,6 +2,8 @@
 if ``save`` is given, writes ``results/figures/<save>.png``."""
 from __future__ import annotations
 
+import logging
+
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
@@ -21,6 +23,9 @@ NAV_COLOR = {
 
 
 def style():
+    # "Segoe UI" is missing outside Windows; matplotlib then falls back to DejaVu Sans
+    # but logs a findfont warning for every text element. Keep the fallback, drop the noise.
+    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
     plt.rcParams.update({
         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
         "font.family": ["Segoe UI", "DejaVu Sans", "sans-serif"], "font.size": 10,

@@ -27,7 +27,8 @@ Open `demo/index.html` (double-click; no server needed). Use the *Light / dark* 
    * Read the shortest path, then the most common human path (*Computer science → Information → Communication*, 144 of
      the 1,040 completed games), then greedy-text. Say: "the shortest path goes through *Algorithm*; only 12 of the
      1,040 people who finished went that way, although they include the fastest games". (Do not say that nobody went
-     that way: the best human games, 3 clicks, are *Brain → Algorithm → Computer → Telephone*.)
+     that way: of the 17 three-click games, the fastest anyone played, 7 are *Brain → Algorithm → Computer →
+     Telephone* and 8 are *Brain → Psychology → 19th century → Telephone*.)
    * Tick *Random walk*: not reached in 100 clicks.
    * Look at the map: each ticked route is drawn on top of the articles, in the colour of its card.
    * Look at the *Topic drift* chart: similarity to the target for each ticked route.
