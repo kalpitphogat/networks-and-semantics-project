@@ -24,8 +24,10 @@ Open `demo/index.html` (double-click; no server needed). Use the *Light / dark* 
 
 1. **Navigator race.** The page opens on *Brain → Telephone*.
    * Point at the summary line: 3 clicks at best, text similarity 0.12, 1,040 completed and 1,004 abandoned games.
-   * Read the shortest path, then the most common human path (*Computer science → Information → Communication*), then
-     greedy-text. Say: "the shortest path goes through *Algorithm*, which no person would guess".
+   * Read the shortest path, then the most common human path (*Computer science → Information → Communication*, 144 of
+     the 1,040 completed games), then greedy-text. Say: "the shortest path goes through *Algorithm*; only 12 of the
+     1,040 people who finished went that way, although they include the fastest games". (Do not say that nobody went
+     that way: the best human games, 3 clicks, are *Brain → Algorithm → Computer → Telephone*.)
    * Tick *Random walk*: not reached in 100 clicks.
    * Look at the map: each ticked route is drawn on top of the articles, in the colour of its card.
    * Look at the *Topic drift* chart: similarity to the target for each ticked route.
@@ -109,7 +111,7 @@ Every click counts, including *back*. For the drift analysis we also use the pat
 **How do you know the code is right?**
 17 unit tests on small graphs: our betweenness equals `networkx`, greedy with a perfect oracle returns shortest
 paths, the lattice sampler matches the exact distribution, back clicks are parsed correctly. Our all-pairs distances
-equal the matrix shipped with the dataset. The demo's JavaScript navigators reproduce 160 of 160 Python routes
+equal the matrix shipped with the dataset. The demo's JavaScript navigators pass 160 of 160 checks against Python (120 routes identical, 40 shortest-path lengths equal)
 (`demo/index.html#selftest`).
 
 **Which tools did you use?**

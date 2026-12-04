@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .ipynb_checkpoints/
-# raw dataset (45 MB, re-downloaded by scripts/01_prepare.py) and derived caches
-data/
-cache/
+# raw dataset (45 MB, re-downloaded by scripts/01_prepare.py) and derived caches.
+# The leading slash matters: a bare "data/" would also hide demo/data/, which the demo needs.
+/data/
+/cache/

@@ -29,7 +29,11 @@ TEXT_DIR = DATA / "plaintext_articles"
 
 
 def download(force: bool = False) -> None:
-    """Download and unpack the two SNAP archives into ``data/`` (about 45 MB)."""
+    """Download and unpack the two SNAP archives into ``data/`` (about 45 MB).
+    Does nothing if the unpacked data is already there (even without the archives)."""
+    if not force and GRAPH_DIR.exists() and TEXT_DIR.exists():
+        print("data ready in", DATA)
+        return
     DATA.mkdir(exist_ok=True)
     for name in ARCHIVES:
         dest = DATA / name

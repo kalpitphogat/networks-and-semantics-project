@@ -102,7 +102,7 @@
   {
    "file": "14_completion.png",
    "title": "Completed against abandoned games",
-   "caption": "Share of human games completed, by the shortest-path length of the assigned pair, next to the success rate of the greedy-text navigator on the pairs people completed."
+   "caption": "Share of human games completed, by the shortest-path length of the assigned pair, next to the share of the same games (completed or abandoned) whose pair the greedy-text navigator solves within 100 clicks."
   },
   {
    "file": "15_semantic_map.png",

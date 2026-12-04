@@ -313,7 +313,7 @@ def completion(df, machine_cols, save=None):
     ax.set_ylim(0, 103)
     ax.set_xlabel("shortest path of the assigned pair (clicks)")
     ax.set_ylabel("%")
-    ax.set_title("Harder pairs: people give up, the greedy navigator does not")
+    ax.set_title("Harder pairs: people give up far more often than the navigator fails")
     ax.legend(fontsize=9, loc="lower left")
     fig.tight_layout()
     return _done(fig, save)

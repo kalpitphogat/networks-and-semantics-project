@@ -39,7 +39,9 @@ Open `demo/index.html` by double-clicking it. Everything runs in the browser.
 ![The demo](docs/demo.png)
 
 The navigators in the page are ports of the Python ones. `demo/index.html#selftest` checks them against routes
-computed in Python: 160 of 160 are identical.
+computed in Python: 160 of 160 checks pass (120 navigator routes identical, 40 shortest-path lengths equal).
+`demo/data/` was rebuilt in the independent rerun described below; its node2vec vectors differ slightly from the ones
+behind the notebook, so on some pairs the demo's node2vec route differs from the notebook's.
 
 ## Findings
 
@@ -72,14 +74,18 @@ and loses on 35%.
 
 ![Navigators against people](results/figures/03_navigators_vs_humans.png)
 
-**2. The overlay [6].** On top of Wikipedia, a uniformly random overlay (α = 0) does nothing, even with 8 extra
-links per article. An overlay that prefers near neighbours in meaning (large α, by semantic rank) cuts the path from
+**2. The overlay [6].** On top of Wikipedia, a uniformly random overlay (α = 0) does not shorten routes, even with 8
+extra links per article (9.91 clicks against 9.92 without); it only rescues a few failing ones (success 93.5% to
+95.4%). An overlay that prefers near neighbours in meaning (large α, by semantic rank) cuts the path from
 9.9 to 6.0 clicks and lifts success from 93.5% to 99.5%. So there is no interior optimum on Wikipedia: it already
 has long-range links, and what a meaning-guided navigator lacks is complete short-range ones.
 
 To test Kleinberg's prediction where it applies, we rebuilt his model in meaning-space: each article linked to its
 m nearest semantic neighbours, plus one long-range link with P ∝ rank^-α. There the interior optimum appears,
-around α = 1, the value the rank-based theory predicts: the best α is 1.25 with m = 2 local links and 0.75 with m = 4 or 6. With m = 2, delivery takes 194 clicks on local links alone, 99 with a uniformly random long link (α = 0), 67 at α = 1.25 and 96 at α = 3.
+around α = 1, the value the rank-based theory predicts: the best α is 1.25 with m = 2 local links and 0.75 with m = 4 or 6. With m = 2, delivery takes 194 clicks on local links alone, 99 with a uniformly random long link (α = 0), 67 at α = 1.25 and 96 at α = 3
+(a route that fails within 300 clicks counts as 300; with local links alone only 59% of pairs are reached, because
+the 2-nearest-neighbour graph falls apart into pieces). Counting successful routes only, the optimum is in the same
+place: 57 clicks at α = 1.25 against 76 at α = 0 and 77 at α = 3.
 
 ![Semantic lattice](results/figures/07_semantic_lattice.png)
 
@@ -143,7 +149,10 @@ python -m pytest                   # 17 tests
 ```
 
 Random seeds are fixed, so the numbers above are reproduced exactly, except that node2vec and t-SNE can differ
-slightly between library versions.
+slightly between library versions. An independent rerun from a fresh clone (Python 3.12, torch 2.15,
+sentence-transformers 6.3, gensim 4.4, numpy 1.26) reproduced every table exactly except the two rows that use
+node2vec (*links* and *ensemble*), which moved by at most 0.4 clicks and 0.3 percentage points; the demo's self-test
+passed 160 of 160 checks.
 
 ## Tools and sources (declaration)
 

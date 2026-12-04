@@ -141,7 +141,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   <div class="body fig">
     <ul>
       <li>k extra links per article, P &prop; d<sup>&minus;&alpha;</sup>; reported with and without the overlay.</li>
-      <li>Uniformly random (&alpha; = 0), k = 8: 9.91 clicks against 9.92 without.</li>
+      <li>Uniformly random (&alpha; = 0), k = 8: 9.91 clicks against 9.92 without (it only rescues a few failures: 93.5% &rarr; 95.4%).</li>
       <li>By semantic rank, k = 8, &alpha; = 3: <b>6.02 clicks</b>, success 93.5% &rarr; 99.5%.</li>
       <li>No interior optimum: Wikipedia already has long-range links. What it lacks is complete short-range ones.</li>
       <li class="demo"><b>Demo.</b> Overlay slider on a slow pair.</li>
@@ -156,7 +156,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
   <div class="body fig">
     <ul>
       <li>No Wikipedia links. Each article linked to its m nearest neighbours in meaning, plus <b>one</b> long-range link with P &prop; rank<sup>&minus;&alpha;</sup>.</li>
-      <li>m = 2: 194 clicks on local links alone, 99 at &alpha; = 0, <b>67 at &alpha; = 1.25</b>, 96 at &alpha; = 3.</li>
+      <li>m = 2: 194 clicks on local links alone, 99 at &alpha; = 0, <b>67 at &alpha; = 1.25</b>, 96 at &alpha; = 3 (a failure counts as 300).</li>
       <li>Best &alpha; is 1.25 (m = 2) and 0.75 (m = 4, 6). Rank-based theory predicts 1.</li>
       <li>Kleinberg's effect appears once the local links are complete.</li>
     </ul>
@@ -193,11 +193,12 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
 
 <section class="slide" data-who="Pushkar">
   <div class="kicker">Completed and abandoned games</div>
-  <h2>People give up on hard targets. The navigator does not.</h2>
+  <h2>People give up on hard targets far more often than the navigator fails.</h2>
   <div class="body fig">
     <ul>
       <li><b>67%</b> of games were completed.</li>
       <li>Completion falls from 92% (target one click away) to 17% (six clicks).</li>
+      <li>On the same games, greedy-text delivers 75% at five clicks and 66% at six.</li>
       <li>Worst-linked fifth of targets: 46% completed. Best-linked fifth: 83%.</li>
       <li>About a fifth of abandoned games end without a single click.</li>
       <li>So completed-game statistics flatter people.</li>
@@ -234,7 +235,7 @@ footer { position: fixed; left: 5vw; right: 5vw; bottom: 2.2vh; display: flex; j
       <li>Navigators and players do not have the same information.</li>
       <li>Human numbers come from completed games.</li>
       <li>Overlay links are not part of Wikipedia.</li>
-      <li>Checks: 17 unit tests; distances equal the dataset's matrix; demo matches Python on 160 of 160 routes.</li>
+      <li>Checks: 17 unit tests; distances equal the dataset's matrix; demo matches Python on 160 of 160 checks.</li>
     </ul>
   </div>
 </section>

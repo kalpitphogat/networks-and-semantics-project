@@ -227,7 +227,8 @@ display(agree)
 #   itself is among the links, click it. If every link has been visited, click *back* (that costs a click, as it does
 #   for a person).
 # * **Greedy: text + hubs** (our own): greedy on text, plus a bonus for well-connected articles,
-#   `β · γ^step · log(1 + out-degree)`. With γ < 1 the bonus fades with every click, which copies what people do
+#   `β · γ^step · log(1 + out-degree) / log(1 + largest out-degree)`, so the bonus lies between 0 and β and is on the
+#   same scale as a cosine similarity. With γ < 1 the bonus fades with every click, which copies what people do
 #   (section 8): first get out to a hub, then home in. With γ = 1 it never fades. We let a development set of pairs
 #   choose β and γ (next cell).
 # * **Random walk**: a random link at every step. The baseline.
@@ -447,9 +448,10 @@ md(f"""
 **What we see (overlay on top of Wikipedia).** Without an overlay greedy-text needs **{ov_base.mean_clicks:.2f} clicks**
 ({ov_base.success_rate * 100:.1f}% success) on these pairs.
 
-* **A uniformly random overlay (α = 0) does nothing.** Even with k = 8 extra links per article the path length is
-  {rk.loc[(8, 0.0), 'mean_clicks']:.2f} clicks. Greedy does use the random links (on {rk.loc[(8, 0.0), 'routes_using_overlay'] * 100:.0f}% of routes), but they
-  do not shorten the route.
+* **A uniformly random overlay (α = 0) does not shorten routes.** Even with k = 8 extra links per article the successful
+  routes take {rk.loc[(8, 0.0), 'mean_clicks']:.2f} clicks. Greedy does use the random links (on {rk.loc[(8, 0.0), 'routes_using_overlay'] * 100:.0f}% of routes), and they
+  rescue a few routes that failed without them (success {ov_base.success_rate * 100:.1f}% → {rk.loc[(8, 0.0), 'success_rate'] * 100:.1f}%), but they do not make
+  routes shorter.
 * **An overlay by click distance does little**, at any α: between {hp_.mean_clicks.min():.2f} and {hp_.mean_clicks.max():.2f} clicks
   over all settings. Only k = 8 with a large α moves visibly below the baseline, and by about half a click.
 * **An overlay by semantic rank helps, and helps more the larger α is.** With k = 8 the path length falls from
@@ -514,6 +516,9 @@ sl_best = {int(m): float(sl_mean.loc[m, "mean"].idxmin()) for m in sorted(sl_one
 a_best = sl_best[2]
 a_max = float(sl_one.alpha.max())
 m2 = sl_mean.loc[2]
+sl_ok = sl_one.groupby(["m", "alpha"]).mean_clicks.mean()        # successful routes only
+ok2 = sl_ok.loc[2]
+a_best_ok = float(ok2.idxmin())
 md(f"""
 **What we see (semantic lattice). An interior optimum near α = 1, as the rank-based theory predicts.**
 
@@ -527,6 +532,10 @@ md(f"""
   links, the counterpart of Kleinberg's α = 2 on the plane.
 * The fewer local links there are, the deeper the valley: with m = 6 the local links already do much of the work and the
   choice of α matters less.
+* **The optimum is not an artefact of counting failures as 300.** With local links only and m = 2, just
+  {sl_base.loc[2, 'success_rate'] * 100:.0f}% of pairs are reached at all, because the 2-nearest-neighbour graph falls apart into pieces.
+  Counting successful routes only, m = 2 needs {ok2.loc[0.0]:.0f} clicks at α = 0, **{ok2.loc[a_best_ok]:.0f} at α = {a_best_ok:g}** and
+  {ok2.loc[a_max]:.0f} at α = {a_max:g}: the same interior optimum.
 
 Together with section 6a this is our main finding about the overlay: **Kleinberg's effect is real in meaning-space, but
 it only shows once the local links are complete. Wikipedia's are not, which is why near links, not far ones, help there.**
@@ -763,7 +772,13 @@ grp = games.groupby("quit_type").agg(
     no_click_at_all=("clicks", lambda c: float((c == 0).mean())),
     mean_clicks_left_at_end=("clicks_left_at_end", lambda c: float(c[c >= 0].mean())))
 display(grp.T)
-comp = analysis.completion_by_difficulty(ctx, games, {"Greedy: text": routes_h["Greedy: text"]}, pairs_h)
+# The navigator runs on the pair of EVERY game, completed or abandoned, so that both lines below cover the same games.
+# (Using only the pairs that someone completed would leave out the hardest pairs and flatter the navigator.)
+played = [(g.source, g.target) for g in ws.finished + ws.abandoned if ctx.dist[g.source, g.target] > 0]
+played_uniq = sorted(set(played))
+route_of = dict(zip(played_uniq, analysis.run(suite["Greedy: text"], played_uniq, seed=0)))
+print(f"{len(played_uniq):,} distinct pairs played, {len(played_uniq) - len(hp):,} of them never completed by anyone")
+comp = analysis.completion_by_difficulty(ctx, games, {"Greedy: text": [route_of[p] for p in played]}, np.array(played))
 display(comp)
 plots.completion(comp, ["Greedy: text"], save="14_completion")
 plt.show()
@@ -782,8 +797,8 @@ md(f"""
 
 * {overall * 100:.0f}% of games were completed. Completion falls steeply with the difficulty of the assigned pair: from
   {comp.human_completion.iloc[0] * 100:.0f}% when the target is {comp.index[0]} click away to
-  {comp[comp.games >= 30].human_completion.iloc[-1] * 100:.0f}% at {comp[comp.games >= 30].index[-1]} clicks. The greedy navigator's success rate on
-  the same kind of pair stays above {comp[comp.games >= 30]['Greedy: text'].min() * 100:.0f}%. It does not get bored.
+  {comp[comp.games >= 30].human_completion.iloc[-1] * 100:.0f}% at {comp[comp.games >= 30].index[-1]} clicks. Run on the very same games (the pair of every
+  game, completed or abandoned), the greedy navigator delivers at least {comp[comp.games >= 30]['Greedy: text'].min() * 100:.0f}% at every difficulty. It does not get bored.
 * **The target decides.** Abandoned games have targets with a median of {grp.loc['restart', 'median_target_in_degree']:.0f} (restart)
   and {grp.loc['timeout', 'median_target_in_degree']:.0f} (timeout) incoming links, against {grp.loc['finished', 'median_target_in_degree']:.0f} for completed
   games. In the bottom fifth of targets by in-degree only {by_in.completed.iloc[0] * 100:.0f}% of games are completed; in the top fifth
@@ -796,8 +811,8 @@ md(f"""
   on the hard pairs.
 """)
 figure("14_completion", "Completed against abandoned games",
-       "Share of human games completed, by the shortest-path length of the assigned pair, next to the success rate of the "
-       "greedy-text navigator on the pairs people completed.")
+       "Share of human games completed, by the shortest-path length of the assigned pair, next to the share of the same "
+       "games (completed or abandoned) whose pair the greedy-text navigator solves within 100 clicks.")
 
 # %% [markdown]
 # ## 12. Summary

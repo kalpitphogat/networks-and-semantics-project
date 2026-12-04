@@ -484,7 +484,8 @@ def games_table(ctx: Context) -> pd.DataFrame:
 def completion_by_difficulty(ctx: Context, games: pd.DataFrame, machine_routes: dict | None = None,
                              machine_pairs: np.ndarray | None = None) -> pd.DataFrame:
     """Share of human games completed, by shortest-path length of the pair -
-    next to the success rate of a navigator on random pairs of that length."""
+    next to the success rate of a navigator on ``machine_pairs`` of that length
+    (in the notebook: the pair of every game people played, completed or not)."""
     g = games[games.shortest > 0]
     out = g.groupby("shortest").agg(games=("finished", "size"), human_completion=("finished", "mean"))
     if machine_routes is not None:
