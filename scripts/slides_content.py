@@ -102,18 +102,36 @@ IF ASKED why the median is so far below the mean: a few articles with hundreds o
     ),
     dict(
         who='Kalpit',
-        kind='table',
+        kind='smallworld',
         title='Small-world structure',
-        bullets=['Paths are nearly as short as in a random graph, while clustering is 24 times higher: the small-world pattern described by Watts and Strogatz.', 'A random walk reaches the target within 100 clicks for only 2% of pairs.'],
-        table={'head': ['', 'Wikipedia', 'Random graph'], 'rows': [['Mean shortest path (clicks)', '3.2', '2.9'], ['Diameter (clicks)', '9', '4'], ['Clustering coefficient', '0.27', '0.011'], ['Articles in the largest strongly connected component', '88%', '100%']], 'num': True},
+        objective='Do short paths exist in Wikipedia, and are they easy to discover?',
+        concept='results/figures/s7_small_world_concept.png',
+        table={'head': ['Metric', 'What it measures', 'Wikipedia', 'Random graph'],
+               'rows': [['Mean shortest path', 'average minimum clicks among reachable pairs', '3.20', '2.88'],
+                        ['Finite-pair diameter', 'longest finite shortest path', '9', '4'],
+                        ['Clustering coefficient', 'how interconnected neighbouring articles are', '0.274', '0.0114'],
+                        ['Largest SCC', 'share of articles that can all reach one another', '88%', '100%']],
+               'hi': [0, 2]},
+        table_note='Both networks: 4,604 nodes and 119,772 directed edges. Paths are measured on the directed graph, over reachable pairs only (87.7% of ordered pairs); clustering on its undirected projection.',
+        sw=['Nearly as short paths (3.2 vs 2.9) + 24× higher clustering', '= Small-world structure (Watts & Strogatz, 1998)'],
+        bars='results/figures/s7_small_world_bars.png',
+        rw={'head': 'Random walk test: 3,000 reachable source–target pairs, at most 100 clicks',
+            'stats': [('3.2', 'clicks: average shortest path'), ('2.2%', 'of random walks reach the target')],
+            'bar': (2.2, '2.2% reached', '97.8% not reached within 100 clicks'),
+            'cue': 'Live demo: Brain → Telephone, the shortest path against a random walk'},
+        conclusion='Short paths exist, but discovering them is difficult.',
+        conclusion2='This motivates intelligent navigation using network structure and semantic information.',
         demo={'label': 'Shortest path against a random walk', 'scene': {'tab': 'race', 's': 'Brain', 't': 'Telephone', 'ov': 0, 'show': 'sp,rw'}, 'do': 'Point at the shortest path (3 clicks) and the random walk (not reached in 100 clicks).'},
-        notes="""[scripts/05_network_structure.py; notebook sections 1 and 5a]
-SAY: Paths. Between two connected articles the shortest path is 3.2 clicks on average, the longest (the diameter) 9.
-SAY: Compared with a random graph of the same size, paths are almost as short (2.9) but the clustering coefficient is 0.27 instead of 0.01: two articles linked to the same article are often linked to each other. Short paths plus high clustering is the Watts-Strogatz small world.
-SAY: Short paths exist, but a random walk does not find them: it reaches the target in only 2% of pairs within 100 clicks.
+        notes="""[scripts/05_network_structure.py, scripts/08_slide7_figures.py; notebook section 5a]
+SAY: The question here: do short paths exist in Wikipedia, and are they easy to find? A small world, in the sense of Watts and Strogatz, has two properties at once: paths about as short as in a random graph, and much higher clustering.
+SAY: The picture on the left is only an illustration: groups of articles on one topic are densely linked among themselves, which is high clustering, and a few links between topics act as shortcuts, which keeps paths short.
+SAY: The table compares Wikipedia with a random graph that has the same 4,604 nodes and 119,772 links. Mean shortest path, over pairs that can reach each other: 3.20 clicks against 2.88, nearly as short. Clustering: 0.274 against 0.0114, about 24 times higher. Those two highlighted rows together are the small-world signature. The diameter, the longest finite shortest path, is 9 against 4, and 88% of the articles form one strongly connected component in which every article can reach every other.
+SAY: But can paths be found without the map? A random walk, clicking a random link each time, reaches the target within 100 clicks for only 2.2% of 3,000 reachable pairs; 97.8% fail. The 3.2 is the average shortest path, not the length of a random walk.
+SAY: So short paths exist, but discovering them is difficult. That is why the next parts use network structure and meaning to navigate.
 DO (press D): Brain to Telephone. The shortest path is 3 clicks, through Algorithm. The random walk wanders and does not arrive in 100 clicks.
-IF ASKED about connectivity: 88% of ordered pairs are connected, and 88% of the articles form one strongly connected core.
-IF ASKED which category is hardest to reach: IT and Science targets need about 3.5 clicks on average, countries only 2.5, because almost everything links to a country.""",
+IF ASKED why clustering is computed on the undirected graph: the usual clustering coefficient is defined for undirected graphs; we ignore link direction for it, but use directed links for all paths.
+IF ASKED if every pair is 3 clicks apart: no. 3.2 is the average over the 87.7% of ordered pairs that are connected; the longest finite shortest path is 9, and 12% of pairs have no path at all.
+IF ASKED which category is hardest to reach: IT and Science targets need about 3.5 clicks on average, countries only 2.5.""",
     ),
     dict(
         who='Kalpit',

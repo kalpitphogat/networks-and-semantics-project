@@ -145,6 +145,14 @@ def slide_lines(s: dict) -> list[str]:
             t = s["table"]
             out = [f"Table: {', '.join(clean(r[0]) for r in t['rows'])}."] + out
         return out
+    if s["kind"] == "smallworld":
+        t = s["table"]
+        return ([f"Question: {s['objective']}"]
+                + [f"{r[0]} ({r[1]}): Wikipedia {r[2]}, random graph {r[3]}" for r in t["rows"]]
+                + [s["table_note"], " ".join(s["sw"]),
+                   f"{s['rw']['head']}: average shortest path 3.2 clicks; random walk reaches the target in 2.2%, fails in 97.8%.",
+                   "Conceptual small-world diagram (three topic groups with shortcuts; not data).",
+                   f"Conclusion: {s['conclusion']} {s['conclusion2']}"])
     if s["kind"] == "degree":
         return ([f"Question: {s['objective']}"] + [f"{v}: {lab}" for v, lab in s["stats"]]
                 + ["Plots: in- and out-degree CCDFs against the same-size random graph; small conceptual diagram of a hub network and a random network."]
