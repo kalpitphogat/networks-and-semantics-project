@@ -27,16 +27,33 @@ SAY: We are Lakshya, Kalpit, Pushkar and Dilksh. Our project is Navigating Wikip
     ),
     dict(
         who='Lakshya',
-        kind='fig',
+        kind='problem',
         title='Problem statement',
-        bullets=['Wikispeedia: players reach a target article by following hyperlinks only.', 'Connected articles are 3.2 clicks apart on average, so short paths exist.', 'Question: can such paths be found using only the links on the current page?', 'Data: 4,604 articles, 119,772 links and about 76,000 human games (Stanford SNAP).'],
-        fig='docs/img/demo_race.png',
-        fig_alt='The demo: routes from Brain to Telephone on a map of all articles',
-        notes="""[notebook section 1]
-SAY: In Wikispeedia you start on one Wikipedia article and must reach another by clicking links only. Any two connected articles are only 3.2 clicks apart on average, so short paths exist.
-SAY: Our question: can they be FOUND when you only see the page you are on? This is the small-world question of Milgram and Kleinberg: short chains exist, but can people or algorithms find them with local information?
-SAY: We built navigators that follow the same rule, and compared them with the shortest path and with about 76,000 games people played (51,307 finished, 24,846 abandoned).
-IF ASKED why so few articles: Wikispeedia uses the 2007 Wikipedia for Schools selection.""",
+        points=[
+            ('The game', 'In Wikispeedia you start on one Wikipedia article and must reach a target article by clicking links only.'),
+            ('Short paths exist', 'Seen on the whole map, two connected articles are only **3.2 clicks** apart on average.'),
+            ('But a player sees one page', 'Only the links on the current page are visible, not the whole map: **local information**.'),
+            ('Our question', 'Can short paths be **found** using only the links on the current page, by people and by algorithms?'),
+            ('Data (Stanford SNAP)', '4,604 articles · 119,772 links · about 76,000 human games (51,307 finished, 24,846 abandoned).'),
+        ],
+        example={
+            'head': 'Example: Brain → Telephone',
+            'routes': [
+                ('Shortest path', '3 clicks · needs the whole map', ['Brain', 'Algorithm', 'Computer', 'Telephone']),
+                ('Most common human route', '4 clicks · 144 of 1,040 finished games', ['Brain', 'Computer science', 'Information', 'Communication', 'Telephone']),
+            ],
+            'notes': ['Only **12** of the 1,040 players who finished took the 3-click route through *Algorithm*.',
+                      '**1,004** players gave up on this pair.'],
+        },
+        takeaway='Short paths exist, but finding them with local information is hard: that is the question of this project.',
+        notes="""[notebook section 1; demo, pair Brain → Telephone]
+SAY: In Wikispeedia you start on one Wikipedia article and have to reach another one by clicking links only.
+SAY: If you could see the whole map, two connected articles are only 3.2 clicks apart on average. So short paths exist.
+SAY: But a player only sees the page they are on: its links, nothing further ahead. That is local information. Our question: can the short paths be FOUND that way, by people and by algorithms?
+SAY: Example on the right, Brain to Telephone. The shortest path is 3 clicks, through Algorithm. The route people took most often is 4 clicks, through Computer science. Only 12 of the 1,040 players who finished found the 3-click route, and 1,004 players gave up.
+SAY: Our data, from Stanford: 4,604 articles, about 120,000 links and about 76,000 games that people played.
+IF ASKED why so few articles: Wikispeedia uses the 2007 Wikipedia for Schools selection.
+IF ASKED what we built: navigators that follow the same rule (they see only the current page), compared with the shortest path and with the human games. Pushkar presents them.""",
     ),
     dict(
         who='Lakshya',
@@ -50,30 +67,72 @@ SAY: Each node also carries its text and its place in Wikipedia's category tree;
     ),
     dict(
         who='Lakshya',
-        kind='fig',
+        kind='origins',
         title="Background: Kleinberg's small-world model",
-        bullets=['n × n grid; every node also has one long-range link, chosen with probability ∝ d^−α.', 'Greedy routing: forward the message to the contact closest to the target.', 'Delivery in O(log² n) steps only for α = 2, the dimension of the grid.'],
-        fig='docs/img/demo_lab.png',
-        fig_alt='Greedy route on a 30 by 30 lattice at alpha 2',
-        demo={'label': 'Small-world lab', 'scene': {'tab': 'lattice', 'ln': 30, 'la': 0}, 'do': 'Drag α to 0, then 4, then 2. Press Space for a new route each time.'},
-        notes="""[notebook section 2; Easley & Kleinberg ch. 20]
-SAY: The theory behind the project is Kleinberg's small-world model. Nodes on a grid know their neighbours, and each has one long-range link, with probability falling as distance to the minus alpha. A message goes to whoever is closest to the target.
-SAY: Alpha 0: long links go anywhere, too random to aim with. Large alpha: all links are short, no shortcuts. Only alpha = 2, the dimension of the grid, gives fast delivery.
-DO (press D): alpha starts at 0, press Space: big jumps but aimless. Drag alpha to 4, Space: it crawls along the grid. Drag to 2, Space: long jumps first, short ones at the end. Press D to come back.
-IF ASKED why 2: at alpha 2 there is an equal chance of a link at every distance scale, so you can always roughly halve the distance.""",
+        lead="We use **Kleinberg's small-world model** as the theory behind this project. It grew out of two earlier ideas:",
+        steps=[
+            ('Milgram', '1967', 'The letter experiment', [
+                'Letters had to reach a stranger in Boston, passed from person to person only between acquaintances.',
+                'The chains that arrived were short: about **6 steps** ("six degrees of separation").']),
+            ('Watts & Strogatz', '1998', 'Why the world is small', [
+                'Mostly local, clustered links plus **a few random long-range shortcuts**.',
+                'Together: **short paths and high clustering**, a small world.']),
+            ('Kleinberg', '2000', 'His question', [
+                'Short chains exist, but how can people **find** them when each person knows only their own contacts?']),
+        ],
+        notes="""[Easley & Kleinberg ch. 20; Watts & Strogatz 1998; Kleinberg 2000]
+SAY: The theory we use is Kleinberg's small-world model. It came out of two earlier steps.
+SAY: Milgram, 1967: letters could only be passed between people who knew each other, and the ones that reached the stranger in Boston took about six steps. Six degrees of separation.
+SAY: Watts and Strogatz, 1998, explained why the world is small: mostly local links, where your friends also know each other, plus a few random long shortcuts. That gives short paths and high clustering at the same time.
+SAY: Kleinberg, 2000, noticed that Milgram's people did not just HAVE short chains, they FOUND them, each knowing only their own contacts. In the Watts-Strogatz model the shortcuts are random, so you cannot aim with them. So he asked: how can people find short chains with only local information?
+SAY: That is exactly our question for Wikipedia, so his model is our starting point.
+IF ASKED what clustering is: two of your friends also know each other; Kalpit measures it for Wikipedia (0.27 against 0.011 in a random graph).""",
     ),
     dict(
         who='Lakshya',
-        kind='fig',
-        title="Simulation of Kleinberg's model",
-        bullets=['Grids up to 30,001 × 30,001 (9 × 10⁸ nodes); long-range links are sampled on demand.', 'Largest grid: 176 steps at α = 2, against 988 at α = 0 and 13,895 at α = 4.'],
-        fig='results/figures/01_kleinberg.png',
-        fig_alt='Delivery time against alpha for six lattice sizes, and the growth exponents',
-        notes="""[notebook section 2]
-SAY: We simulated this ourselves on grids up to 30,001 by 30,001, which is 900 million nodes. That is too many to store, so our simulator draws each long link only when the route reaches that node.
-SAY: Left plot: steps needed against alpha. The valley is at alpha 2: 176 steps, against 988 at alpha 0 and almost 14,000 at alpha 4.
-SAY: On smaller grids the best alpha is a bit below 2 (1.25 to 1.75), and it moves towards 2 as the grid grows, as the theory says.
-IF ASKED about the right plot: it shows how fast the time grows with grid size; growth is slowest at alpha 2.
+        kind='kmodel',
+        title="Kleinberg's model",
+        setup=[
+            '**Grid:** n × n nodes. Each node links to its **4 neighbours** and has **one long-range link**.',
+            '**Task:** get a message from a start node to **one target** among the n² nodes.',
+            '**Greedy routing:** each node passes the message to its contact **closest to the target** (grid distance d).',
+            '**α** sets how long the long-range links are: P(u → v) ∝ d(u, v)^−α.',
+        ],
+        table={
+            'head': ['α', 'Long-range link goes', 'Near · medium · far¹', 'Greedy routing', 'Result'],
+            'rows': [
+                ['α = 0', 'anywhere, every node equally likely', '≈0% · 2% · 98%', 'big jumps, but cannot aim near the target', 'slow'],
+                ['α = 2', 'balanced over all distances', '41% · 32% · 27%', 'always a link of about the right size: halves the distance', 'fast: O(log² n)'],
+                ['α = 4', 'almost always next door', '99.6% · 0.4% · 0%', 'no shortcuts: crawls along the grid', 'slow'],
+            ],
+            'hi': [1],
+        },
+        footnote='¹ Share of long-range links 1–10, 11–100 and 101–1,000 steps long, on a 1,001 × 1,001 grid.',
+        why={
+            'head': 'Why α = 2? Two things balance:',
+            'items': ['Each node at distance d is chosen with chance ∝ d^−α: far nodes are less likely.',
+                      'On a 2-D grid the number of nodes at distance d grows with d (about 4d): there are more far nodes.'],
+            'formula': 'P(link length = d)  ∝  4d · d^−α  =  4/d    (for α = 2)',
+            'end': 'So links 10–20, 100–200 and 1,000–2,000 steps long are equally likely: the best α equals the dimension of the grid.',
+        },
+        notes="""[notebook section 2; Kleinberg 2000; Easley & Kleinberg ch. 20]
+SAY: Kleinberg's model is a grid. Each node knows its four neighbours and has one long-range link. A message must reach one target, and each node only knows its own contacts. Greedy routing: pass the message to the contact closest to the target.
+SAY: Alpha decides how long the long links are: the chance of a link to a node at distance d goes like d to the minus alpha.
+SAY: The table. Alpha 0: links go anywhere, 98% of them far. Big jumps, but you cannot aim near the target. Slow. Alpha 4: almost every link goes next door. No shortcuts, so the message crawls. Slow. Alpha 2: near, medium and far links are about equally common, so there is always a link of about the right size to halve the distance. Fast: about log squared n steps.
+SAY: Why exactly 2? Two things balance. Each far node is less likely, d to the minus alpha. But in two dimensions there are more nodes far away, about 4d at distance d. Multiply them: 4d times d to the minus 2 is 4 over d, and that gives every distance band the same share. So the best alpha equals the dimension of the grid.
+IF ASKED why log squared n: about log n halvings of the distance, and each halving needs about log n steps to find a link of the right size.
+IF ASKED whether we tested it: yes, we simulated grids up to 30,001 × 30,001 (900 million nodes; each long link is drawn only when the message arrives there). Largest grid: 176 steps at alpha 2, against 988 at alpha 0 and 13,895 at alpha 4. On smaller grids the best alpha is a bit below 2 (1.25 to 1.75) and moves towards 2 as the grid grows.
+IF ASKED where the percentages come from: the share of long-range links of each length on a 1,001 × 1,001 grid, computed from the formula.""",
+    ),
+    dict(
+        who='Lakshya',
+        kind='demo',
+        title='Live demo',
+        sub="Kleinberg's small-world lab",
+        demo={'label': 'Small-world lab', 'scene': {'tab': 'lattice', 'ln': 30, 'la': 0}, 'do': 'α starts at 0: press Space. Drag α to 4, press Space. Drag α to 2, press Space.'},
+        notes="""[demo: Small-world lab]
+DO (press D): the lab opens on a 30 × 30 grid with alpha 0. Press Space: big jumps, but aimless. Drag alpha to 4, press Space: it crawls along the grid. Drag alpha to 2, press Space: long jumps first, shorter ones at the end. Press D (or Esc) to come back.
+SAY: at alpha 2 there is first a long jump, then shorter and shorter ones: the distance keeps halving.
 That ends my part. Kalpit now analyses the Wikipedia network itself.""",
     ),
     dict(

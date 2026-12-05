@@ -127,6 +127,42 @@ def html_slide(n: int, s: dict) -> str:
                 f'<div class="rb"><i style="width:{pct}%"></i></div><div class="rl"><span>{h(ok)}</span><span>{h(bad)}</span></div>'
                 f'<p class="cue">{h(rw["cue"])}</p></div>'
                 f'<p class="c1">{h(s["conclusion"])}</p><p class="c2">{h(s["conclusion2"])}</p>{foot}</section>')
+    if kind == "problem":      # slide 2 only: the question in short points, a written example, the takeaway
+        pts = "".join(f'<div class="pt"><b>{h(lab)}</b><p>{h(txt)}</p></div>' for lab, txt in s["points"])
+        ex = s["example"]
+        chain = lambda ps: '<span class="ar">→</span>'.join(  # noqa: E731
+            f'<span class="c{" e" if j in (0, len(ps) - 1) else ""}">{h(p)}</span>' for j, p in enumerate(ps))
+        routes = "".join(f'<div class="rt"><div class="rh"><b>{h(lab)}</b><span>{h(meta)}</span></div>'
+                         f'<div class="ch">{chain(ps)}</div></div>' for lab, meta, ps in ex["routes"])
+        nts = "".join(f"<li>{h(t)}</li>" for t in ex["notes"])
+        return (f'<section class="slide prob"><h2>{h(s["title"])}</h2><div class="pl">{pts}</div>'
+                f'<div class="ex"><h3>{h(ex["head"])}</h3>{routes}<ul class="nt">{nts}</ul></div>'
+                f'<p class="tk">{h(s["takeaway"])}</p>{foot}</section>')
+    if kind == "origins":      # slide 4 only: one line, then Milgram -> Watts & Strogatz -> Kleinberg as a flow
+        boxes = []
+        for j, (name, year, tag, pts) in enumerate(s["steps"]):
+            last = j == len(s["steps"]) - 1
+            inner = (f'<p class="q">{h(pts[0])}</p>' if last else ul(pts))
+            boxes.append(f'<div class="bx{" kq" if last else ""}"><span class="yr">{h(year)}</span><h3>{h(name)}</h3>'
+                         f'<p class="tg">{h(tag)}</p>{inner}</div>')
+        flow = '<div class="arw">→</div>'.join(boxes)
+        return (f'<section class="slide orig"><h2>{h(s["title"])}</h2><p class="lead">{h(s["lead"])}</p>'
+                f'<div class="flow">{flow}</div>{foot}</section>')
+    if kind == "kmodel":       # slide 5 only: the model, a table of three alpha values, why alpha = 2 with the formula
+        t, w = s["table"], s["why"]
+        head = "".join(f"<th>{h(c)}</th>" for c in t["head"])
+        rows = "".join(f'<tr{" class=hi" if i in t["hi"] else ""}>' + "".join(f"<td>{h(c)}</td>" for c in r) + "</tr>"
+                       for i, r in enumerate(t["rows"]))
+        items = "".join(f"<li>{h(x)}</li>" for x in w["items"])
+        return (f'<section class="slide km"><h2>{h(s["title"])}</h2>{ul(s["setup"]).replace("<ul>", "<ul class=su>", 1)}'
+                f'<table class="kt"><colgroup><col style="width:9%"><col style="width:23%"><col style="width:18%">'
+                f'<col style="width:34%"><col style="width:16%"></colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+                f'<p class="fn">{h(s["footnote"])}</p>'
+                f'<div class="why"><p class="wh">{h(w["head"])}</p><ol>{items}</ol><p class="fm">{h(w["formula"])}</p>'
+                f'<p class="we">{h(w["end"])}</p></div>{foot}</section>')
+    if kind == "demo":         # slide 6 only: just the title; D opens the live demo
+        return (f'<section class="slide dm"><div class="dmc"><h1>{h(s["title"])}</h1><p class="sub">{h(s["sub"])}</p></div>'
+                f'{foot}</section>')
     if kind == "fig" and wide(s):
         half = (len(s["bullets"]) + 1) // 2
         body = f'<div class="body wide"><div class="figbox">{img()}</div><div class="cols">{ul(s["bullets"][:half])}{ul(s["bullets"][half:])}</div></div>'
@@ -230,6 +266,61 @@ tbody tr:last-child td { border-bottom: 2px solid #1a1a1a; }
 .sw .cue { margin: 8px 0 0; font-size: 15.5px; font-style: italic; color: #777; }
 .sw .c1 { position: absolute; left: 90px; top: 734px; width: 1420px; margin: 0; font-size: 29px; font-weight: 700; color: #1a1a1a; }
 .sw .c2 { position: absolute; left: 90px; top: 776px; width: 1420px; margin: 0; font-size: 21px; font-style: italic; color: #444; }
+/* slide 2 (problem statement): fixed positions, 120 px = 1 inch of the PowerPoint version */
+.prob .pl { position: absolute; left: 90px; top: 150px; width: 690px; display: grid; gap: 20px; }
+.prob .pt > b { display: block; font-size: 21px; color: #1f4e79; letter-spacing: .01em; }
+.prob .pt p { margin: 3px 0 0; font-size: 24px; line-height: 1.32; color: #333; }
+.prob .pt p b { color: #1a1a1a; }
+.prob .ex { position: absolute; left: 840px; top: 150px; width: 670px; background: #f5f8fb; border: 1px solid #d6e2ee;
+  border-left: 6px solid #1f4e79; padding: 24px 30px 18px; }
+.prob .ex h3 { font-size: 28px; color: #1a1a1a; margin: 0 0 18px; }
+.prob .rt { margin: 0 0 20px; }
+.prob .rh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.prob .rh b { font-size: 21px; color: #1f4e79; }
+.prob .rh span { font-size: 18px; color: #666; }
+.prob .ch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.prob .ch .c { background: #fff; border: 1px solid #c9d6e3; border-radius: 6px; padding: 4px 11px; font-size: 21px; color: #333; }
+.prob .ch .c.e { font-weight: 700; color: #1a1a1a; }
+.prob .ch .ar { color: #7a7a7a; font-size: 20px; }
+.prob .nt { margin: 6px 0 0; padding: 14px 0 0 1.1em; border-top: 1px solid #d6e2ee; gap: 8px; }
+.prob .nt li { font-size: 20px; line-height: 1.35; }
+.prob .tk { position: absolute; left: 90px; top: 760px; width: 1420px; margin: 0; font-size: 25px; font-weight: 700; color: #1a1a1a; }
+/* slide 4 (background): a horizontal flow of three boxes */
+.orig .lead { position: absolute; left: 90px; top: 150px; width: 1420px; margin: 0; font-size: 28px; line-height: 1.35; color: #333; }
+.orig .flow { position: absolute; left: 90px; top: 262px; width: 1420px; display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; }
+.orig .bx { border: 2px solid #1f4e79; border-radius: 10px; padding: 24px 26px 26px; background: #fff; min-height: 430px; }
+.orig .yr { display: inline-block; font-size: 19px; color: #fff; background: #1f4e79; border-radius: 4px; padding: 2px 10px; }
+.orig .bx h3 { font-size: 31px; color: #1f4e79; margin: 14px 0 2px; }
+.orig .tg { margin: 0 0 18px; font-size: 21px; font-style: italic; color: #666; }
+.orig .bx ul { gap: 14px; }
+.orig .bx li { font-size: 23px; line-height: 1.36; }
+.orig .bx.kq { background: #1f4e79; }
+.orig .bx.kq .yr { background: #fff; color: #1f4e79; }
+.orig .bx.kq h3 { color: #fff; }
+.orig .bx.kq .tg { color: #c9d9ea; }
+.orig .q { margin: 8px 0 0; font-size: 28px; line-height: 1.4; color: #fff; }
+.orig .q b { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.orig .arw { align-self: center; text-align: center; font-size: 52px; color: #1f4e79; }
+/* slide 5 (Kleinberg's model): setup, table of alpha, why alpha = 2 */
+.km .su { position: absolute; left: 90px; top: 136px; width: 1420px; grid-template-columns: 1fr 1fr; gap: 10px 56px; }
+.km .su li { font-size: 22px; line-height: 1.35; }
+.km .kt { position: absolute; left: 90px; top: 290px; width: 1420px; table-layout: fixed; font-size: 21px; }
+.km .kt th { padding: 9px 12px; font-size: 19px; }
+.km .kt td { padding: 9px 12px; vertical-align: middle; line-height: 1.3; }
+.km .kt td:first-child { font-weight: 700; color: #1a1a1a; white-space: nowrap; }
+.km .kt td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km .kt td:last-child { font-weight: 700; }
+.km .kt tr.hi td { background: #e8f0f8; color: #1f4e79; }
+.km .fn { position: absolute; left: 90px; top: 532px; width: 1420px; margin: 0; font-size: 16px; color: #666; }
+.km .why { position: absolute; left: 90px; top: 574px; width: 1420px; background: #f5f8fb; border-left: 6px solid #1f4e79; padding: 16px 28px 16px; }
+.km .wh { margin: 0 0 6px; font-size: 23px; font-weight: 700; color: #1a1a1a; }
+.km .why ol { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
+.km .why ol li { font-size: 21px; line-height: 1.35; color: #333; }
+.km .fm { margin: 10px 0 8px; font-size: 27px; color: #1f4e79; font-family: "Cambria Math", Cambria, "Times New Roman", serif; white-space: pre; }
+.km .we { margin: 0; font-size: 21px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
+/* slide 6 (live demo): the title only */
+.dm .dmc { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.dm .sub { font-size: 36px; color: #1f4e79; margin: 18px 0 0; }
 #live { position: fixed; inset: 0; background: #fff; display: flex; visibility: hidden; z-index: 5; }
 #live.on { visibility: visible; }
 #live iframe { flex: 1; border: 0; width: 100%; height: 100%; }
@@ -464,6 +555,12 @@ def build_pptx(path: Path) -> None:
             text(slide, 0.75, 3.65, 11.83, 0.6, [s["sub"]], size=26, color=ACCENT, align=PP_ALIGN.CENTER)
             text(slide, 0.75, 6.6, 11.83, 0.35, [COURSE], size=12, color=MUTED, align=PP_ALIGN.CENTER)
             continue
+        if kind == "demo":      # slide 6 only: the title; the demo runs from demo/index.html
+            text(slide, 0.75, 2.75, 11.83, 1.0, [s["title"]], size=44, color=INK, bold=True, align=PP_ALIGN.CENTER, name="Title")
+            text(slide, 0.75, 3.8, 11.83, 0.6, [s["sub"]], size=26, color=ACCENT, align=PP_ALIGN.CENTER)
+            text(slide, 0.75, 7.0, 9.0, 0.3, [FOOTER], size=10, color=MUTED, name="Footer")
+            text(slide, 10.6, 7.0, 1.98, 0.3, [str(n)], size=10, color=MUTED, align=PP_ALIGN.RIGHT, name="Slide number")
+            continue
 
         text(slide, 0.75, 0.5, 11.83, 0.8, [s["title"]], size=30, color=ACCENT, bold=True, name="Title")
         y0, y1 = 1.6, 6.75
@@ -539,6 +636,92 @@ def build_pptx(path: Path) -> None:
             text(slide, 0.75, 6.12, 11.83, 0.36, [s["conclusion"]], size=17, color=INK, bold=True, after=0)
             text(slide, 0.75, 6.47, 11.83, 0.3, [s["conclusion2"]], size=12.5, color="444444", after=0)
             slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
+        elif kind == "problem":     # slide 2 only
+            from pptx.enum.shapes import MSO_SHAPE
+
+            def box(x, y, w, hgt, fill, line=None, shape=MSO_SHAPE.RECTANGLE):
+                r = slide.shapes.add_shape(shape, Inches(x), Inches(y), Inches(w), Inches(hgt))
+                r.fill.solid(); r.fill.fore_color.rgb = rgb(fill); r.shadow.inherit = False
+                if line:
+                    r.line.color.rgb = rgb(line); r.line.width = Pt(0.75)
+                else:
+                    r.line.fill.background()
+                return r
+            for j, (lab, txt) in enumerate(s["points"]):
+                y = 1.25 + j * 1.0
+                text(slide, 0.75, y, 5.75, 0.28, [lab], size=13, color=ACCENT, bold=True, after=0)
+                text(slide, 0.75, y + 0.28, 5.75, 0.62, [txt], size=16, color=BODY, after=0)
+            ex = s["example"]
+            box(7.0, 1.25, 5.58, 3.55, "F5F8FB", "D6E2EE"); box(7.0, 1.25, 0.05, 3.55, ACCENT)
+            text(slide, 7.3, 1.42, 5.1, 0.4, [ex["head"]], size=19, color=INK, bold=True, after=0)
+            y = 1.95
+            for lab, meta, ps in ex["routes"]:
+                text(slide, 7.3, y, 5.1, 0.28, [f"**{lab}**   {meta}"], size=13, color=ACCENT, after=0)
+                chain = " → ".join(f"**{p_}**" if j in (0, len(ps) - 1) else p_ for j, p_ in enumerate(ps))
+                text(slide, 7.3, y + 0.3, 5.1, 0.55, [chain], size=15, color=BODY, after=0)
+                y += 0.92
+            text(slide, 7.3, y + 0.02, 5.1, 0.85, ex["notes"], size=13, color=BODY, bullets=True, after=4)
+            text(slide, 0.75, 6.38, 11.83, 0.4, [s["takeaway"]], size=17, color=INK, bold=True, after=0)
+        elif kind == "origins":     # slide 4 only
+            from pptx.enum.shapes import MSO_SHAPE
+            text(slide, 0.75, 1.25, 11.83, 0.45, [s["lead"]], size=19, color=BODY, after=0)
+            bw, gap, by, bh = 3.59, 0.53, 2.15, 3.6
+            for j, (name, year, tag, pts) in enumerate(s["steps"]):
+                last = j == len(s["steps"]) - 1
+                x = 0.75 + j * (bw + gap)
+                r = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(by), Inches(bw), Inches(bh))
+                r.adjustments[0] = 0.04
+                r.fill.solid(); r.fill.fore_color.rgb = rgb(ACCENT if last else "FFFFFF")
+                r.line.color.rgb = rgb(ACCENT); r.line.width = Pt(1.5); r.shadow.inherit = False
+                fg = "FFFFFF" if last else ACCENT
+                text(slide, x + 0.22, by + 0.2, bw - 0.44, 0.3, [year], size=12, color=fg, bold=True, after=0)
+                text(slide, x + 0.22, by + 0.5, bw - 0.44, 0.45, [name], size=22, color=fg, bold=True, after=0)
+                text(slide, x + 0.22, by + 0.95, bw - 0.44, 0.3, [f"*{tag}*"], size=13, color="C9D9EA" if last else "666666", after=0)
+                if last:
+                    text(slide, x + 0.22, by + 1.4, bw - 0.44, bh - 1.6, pts, size=18, color="FFFFFF", after=0)
+                else:
+                    text(slide, x + 0.22, by + 1.4, bw - 0.44, bh - 1.6, pts, size=14.5, color=BODY, bullets=True, after=8)
+                if not last:
+                    a = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + bw + 0.1), Inches(by + bh / 2 - 0.15), Inches(gap - 0.2), Inches(0.3))
+                    a.fill.solid(); a.fill.fore_color.rgb = rgb(ACCENT); a.line.fill.background(); a.shadow.inherit = False
+        elif kind == "kmodel":      # slide 5 only
+            from pptx.enum.shapes import MSO_SHAPE
+            su = s["setup"]
+            text(slide, 0.75, 1.2, 5.75, 1.0, su[0::2], size=14, color=BODY, bullets=True, after=6)
+            text(slide, 6.85, 1.2, 5.73, 1.0, su[1::2], size=14, color=BODY, bullets=True, after=6)
+            t = s["table"]; widths = [0.95, 2.6, 2.05, 4.05, 2.18]; nr = len(t["rows"]) + 1
+            shp = slide.shapes.add_table(nr, 5, Inches(0.75), Inches(2.35), Inches(sum(widths)), Inches(0.42 + 0.5 * (nr - 1))); shp.name = "Table"
+            tbl = shp.table; tbl.first_row = True; tbl.horz_banding = False
+            for j, wd in enumerate(widths):
+                tbl.columns[j].width = Inches(wd)
+            for r_ in range(nr):
+                tbl.rows[r_].height = Inches(0.42 if r_ == 0 else 0.5)
+                hi = r_ > 0 and (r_ - 1) in t["hi"]
+                for c_ in range(5):
+                    cell = tbl.cell(r_, c_)
+                    cell.fill.solid(); cell.fill.fore_color.rgb = rgb(HEAD_BG if r_ == 0 else "E8F0F8" if hi else "FFFFFF")
+                    cell.margin_left = cell.margin_right = Inches(0.1); cell.margin_top = cell.margin_bottom = Inches(0.03)
+                    cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                    border(cell, "a:lnL", 0, ""); border(cell, "a:lnR", 0, "")
+                    border(cell, "a:lnT", 1.5 if r_ <= 1 else 0.5, INK if r_ <= 1 else RULE)
+                    border(cell, "a:lnB", 1.5 if r_ in (0, nr - 1) else 0.5, INK if r_ in (0, nr - 1) else RULE)
+                    val = t["head"][c_] if r_ == 0 else t["rows"][r_ - 1][c_]
+                    p = cell.text_frame.paragraphs[0]; cell.text_frame.word_wrap = True
+                    r = p.add_run(); r.text = val; r.font.name = FONT
+                    r.font.size = Pt(12 if r_ == 0 else 13)
+                    r.font.bold = r_ == 0 or c_ in (0, 4)
+                    r.font.color.rgb = rgb(INK if r_ == 0 else ACCENT if hi else INK if c_ in (0, 4) else BODY)
+            text(slide, 0.75, 4.38, 11.83, 0.25, [s["footnote"]], size=10, color="666666", after=0)
+            w = s["why"]
+            for x_, w_, col in [(0.75, 11.83, "F5F8FB"), (0.75, 0.05, ACCENT)]:
+                r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x_), Inches(4.72), Inches(w_), Inches(1.88))
+                r.fill.solid(); r.fill.fore_color.rgb = rgb(col); r.line.fill.background(); r.shadow.inherit = False
+            text(slide, 1.0, 4.82, 11.4, 0.3, [w["head"]], size=15, color=INK, bold=True, after=0)
+            text(slide, 1.0, 5.13, 11.4, 0.55, [f"{j + 1}. {x}" for j, x in enumerate(w["items"])], size=13.5, color=BODY, after=2)
+            fm = text(slide, 1.0, 5.72, 11.4, 0.38, [w["formula"]], size=18, color=ACCENT, after=0)
+            for run in fm.text_frame.paragraphs[0].runs:
+                run.font.name = "Cambria Math"
+            text(slide, 1.0, 6.15, 11.4, 0.3, [w["end"]], size=13.5, color=INK, bold=True, after=0)
         elif kind == "fig" and wide(s):
             half = (len(s["bullets"]) + 1) // 2
             fh = 3.0 if half <= 2 else 2.6

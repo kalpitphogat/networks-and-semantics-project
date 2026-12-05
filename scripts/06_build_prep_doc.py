@@ -29,26 +29,26 @@ GREY = RGBColor(0x59, 0x59, 0x59)
 
 # Exact demo steps, by slide number (1-based). The slides open each demo at the right pair with D.
 DEMO_STEPS = {
-    4: ["Press D. The Small-world lab opens with α = 0.",
+    6: ["Press D. The Small-world lab opens with α = 0.",
         "Press Space: the route makes long, random jumps but does not get closer. Say: \"too random to aim with\".",
         "Drag the α slider to 4 and press Space: the route crawls step by step along the grid. Say: \"no shortcuts\".",
         "Drag α to 2 and press Space: long jumps first, short steps at the end. Say: \"this is the fast one\".",
         "Press Esc to return to the slides."],
-    7: ["Press D. Brain → Telephone opens with only Shortest path and Random walk shown.",
+    8: ["Press D. Brain → Telephone opens with only Shortest path and Random walk shown.",
         "Point at the shortest path: 3 clicks, Brain → Algorithm → Computer → Telephone.",
         "Point at the random walk: \"not reached in 100 clicks\", the grey tangle on the map. "
         "Say: \"short paths exist, but random clicking cannot find them\".",
         "Press Esc."],
-    12: ["Press D. The race on Brain → Telephone starts by itself: each route moves one click at a time on the map.",
+    13: ["Press D. The race on Brain → Telephone starts by itself: each route moves one click at a time on the map.",
          "Read the result: people finish 1st (4 clicks), text + hubs 2nd (5), greedy-text 3rd (7). The shortest path is 3 clicks.",
          "Ask the audience for two topics. Type them into Start and Target (pick from the suggestions), press Enter, "
          "then click the ▶ Race button. Do not press Space while the cursor is in a text box: it types a space instead.",
          "Press Esc."],
-    14: ["Press D. Brain → Telephone opens and scrolls to the Topic drift chart (similarity to Telephone after each click).",
+    15: ["Press D. Brain → Telephone opens and scrolls to the Topic drift chart (similarity to Telephone after each click).",
          "Point at the red line (people): it stays low, then jumps at the end. People go out to a general page first, then home in.",
          "Point at the blue line (greedy-text): it rises earlier, heading straight for the target.",
          "Press Esc."],
-    19: ["Optional, if there is time: press D, type a pair from the audience in Start and Target, press Enter, click ▶ Race.",
+    20: ["Optional, if there is time: press D, type a pair from the audience in Start and Target, press Enter, click ▶ Race.",
          "Press Esc."],
 }
 
@@ -157,7 +157,23 @@ def slide_lines(s: dict) -> list[str]:
         return ([f"Question: {s['objective']}"] + [f"{v}: {lab}" for v, lab in s["stats"]]
                 + ["Plots: in- and out-degree CCDFs against the same-size random graph; small conceptual diagram of a hub network and a random network."]
                 + [f"Conclusion: {s['conclusion']}"])
-    if s["kind"] == "two":
+    if s["kind"] == "problem":
+        ex = s["example"]
+        return ([f"{lab}: {clean(txt)}" for lab, txt in s["points"]]
+                + [f"{clean(ex['head'])}: " + "; ".join(f"{lab} ({meta}): {' → '.join(ps)}" for lab, meta, ps in ex["routes"]) + "."]
+                + [clean(x) for x in ex["notes"]] + [clean(s["takeaway"])])
+    if s["kind"] == "origins":
+        return [clean(s["lead"])] + [f"{name} ({year}), {tag.lower()}: " + " ".join(clean(x) for x in pts)
+                                     for name, year, tag, pts in s["steps"]]
+    if s["kind"] == "kmodel":
+        w = s["why"]
+        return ([clean(x) for x in s["setup"]]
+                + [f"{r[0]}: {r[1]}; links near · medium · far {r[2]}; {r[3]}; {r[4]}." for r in s["table"]["rows"]]
+                + [clean(s["footnote"]), clean(w["head"])] + [clean(x) for x in w["items"]]
+                + [clean(w["formula"]), clean(w["end"])])
+    if s["kind"] == "demo":
+        return [f"{s['title']}: {s['sub']} (only the title is on the slide; press D)."]
+
         return [f"{clean(h)}: {clean(p)}" for h, ps in s["cols"] for p in ps]
     if s["kind"] == "refs":
         return ["The GenAI declaration (Claude, through Claude Code, and what it was used for), the libraries, "
@@ -217,7 +233,7 @@ def main() -> None:
     doc.add_heading("1. At a glance", level=1)
     bullets(doc, [
         "40-minute slot: 25 minutes to present and demonstrate, 15 minutes of questions. Set up from 12:55.",
-        "19 slides: a title slide, four slides per person, a tools-and-references slide and a closing slide.",
+        "20 slides: a title slide, five slides for Lakshya and four for each of the others, a tools-and-references slide and a closing slide.",
         "Each person presents about 6 minutes and runs one live demo. The professor may ask anyone about any part, "
         "so read every part, not only your own.",
         "Present in your own words. The notes below are a guide to the content, not a script to read out.",

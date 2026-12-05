@@ -8,18 +8,18 @@ should expect. Every number comes from `notebooks/Navigating_Wikipedia.ipynb`; t
 40 minutes: **25 to present and demo, 15 for questions**. Set up in the five minutes before (12:55). The order follows
 the course brief: problem, network setup, network analysis, method and demo, findings, own contribution, limitations, tools.
 
-19 slides: a title slide, four slides per person, a tools-and-references slide and a closing slide. Speaker
+20 slides: a title slide, five slides for Lakshya and four for each of the others, a tools-and-references slide and a closing slide. Speaker
 names and demo cues are not shown on the slides; this table and the speaker notes (key N) say who presents
 what and when to press D. Lakshya opens, Dilksh closes.
 
 | Time | Speaker | Slides | Part | Live demo (press D on the slide) |
 |---|---|---|---|---|
 | 0:00 to 0:30 | Lakshya opens | 1 | Title, who presents what | |
-| 0:30 to 6:30 | **1. Lakshya** | 2 to 5 | The problem; the network setup (node, edge, why); Kleinberg's theory; our lattice simulation | Small-world lab: α = 0, 4, 2 |
-| 6:30 to 12:30 | **2. Kalpit** | 6 to 9 | Network analysis: degree distribution; small world (paths, diameter, clustering, random walk); centrality and hubs; robustness and communities | Shortest path against a random walk |
-| 12:30 to 18:30 | **3. Pushkar** | 10 to 13 | The method (navigators); results on random pairs; against people; abandoned games | Race: people against the navigators, then an audience pair |
-| 18:30 to 24:30 | **4. Dilksh** | 14 to 17 | Findings: topic drift, the overlay; our own contribution (Kleinberg in meaning-space); limitations and next steps | Topic drift chart |
-| 24:30 to 25:00 | Dilksh closes | 18, 19 | Tools and references; questions | Audience pair, if time (D on slide 19) |
+| 0:30 to 6:30 | **1. Lakshya** | 2 to 6 | The problem, with the Brain → Telephone example; the network setup (node, edge, why); where Kleinberg's model comes from (Milgram, Watts and Strogatz); Kleinberg's model and the role of α; live demo | Small-world lab: α = 0, 4, 2 (D on slide 6) |
+| 6:30 to 12:30 | **2. Kalpit** | 7 to 10 | Network analysis: degree distribution; small world (paths, diameter, clustering, random walk); centrality and hubs; robustness and communities | Shortest path against a random walk |
+| 12:30 to 18:30 | **3. Pushkar** | 11 to 14 | The method (navigators); results on random pairs; against people; abandoned games | Race: people against the navigators, then an audience pair |
+| 18:30 to 24:30 | **4. Dilksh** | 15 to 18 | Findings: topic drift, the overlay; our own contribution (Kleinberg in meaning-space); limitations and next steps | Topic drift chart |
+| 24:30 to 25:00 | Dilksh closes | 19, 20 | Tools and references; questions | Audience pair, if time (D on slide 20) |
 
 Each part is about 6 minutes; the speaker notes (key N) show how many minutes the current speaker has used. The professor may ask anyone about any part, so
 everyone should read all the speaker notes, not only their own.
@@ -38,9 +38,9 @@ size (16:9, scaled to fit).
 | F | full screen |
 
 In the live demo, → or Page Down closes it and moves to the next slide, so a clicker keeps working.
-`slides.html?live#7` opens slide 7 with its demo already open.
+`slides.html?live#8` opens slide 8 with its demo already open.
 
-**`docs/slides.pptx`**, the same 19 slides for PowerPoint or Google Slides, with the speaker notes. Use it if the
+**`docs/slides.pptx`**, the same 20 slides for PowerPoint or Google Slides, with the speaker notes. Use it if the
 classroom PC must run PowerPoint, or to print. The live demo then runs from `demo/index.html` in a browser (press
 **P** there for presenter mode); each slide's demo is named on the slide.
 
