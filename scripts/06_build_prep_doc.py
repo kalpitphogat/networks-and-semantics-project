@@ -145,6 +145,16 @@ def slide_lines(s: dict) -> list[str]:
             t = s["table"]
             out = [f"Table: {', '.join(clean(r[0]) for r in t['rows'])}."] + out
         return out
+    if s["kind"] == "centrality":
+        return ([f"Question: {s['objective']}"] + [clean(d) for d in s["defs"]]
+                + ["Scatter plot (real data): expected traffic through shortest paths across, observed human traffic up, one dot per "
+                   "article; above the diagonal over-used, below under-used; United States, Animal, Plant, North America and Argentina highlighted.",
+                   "United States: 16.8% observed against 9.2% expected (1.82 times as often).",
+                   "Spearman correlation with human traffic: PageRank 0.86, expected traffic 0.86, in-degree 0.85, betweenness 0.82, out-degree 0.52. "
+                   + s["corr_note"],
+                   f"Over-used: {', '.join(s['over'])}. Under-used: {', '.join(s['under'])}. {s['sem_note']}",
+                   "Illustrative example (not data): a human route through a broad concept against a shortest path through a shortcut article.",
+                   f"Conclusion: {s['conclusion']} {s['conclusion2']}"])
     if s["kind"] == "smallworld":
         t = s["table"]
         return ([f"Question: {s['objective']}"]

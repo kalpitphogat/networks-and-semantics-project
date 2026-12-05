@@ -127,6 +127,19 @@ def html_slide(n: int, s: dict) -> str:
                 f'<div class="rb"><i style="width:{pct}%"></i></div><div class="rl"><span>{h(ok)}</span><span>{h(bad)}</span></div>'
                 f'<p class="cue">{h(rw["cue"])}</p></div>'
                 f'<p class="c1">{h(s["conclusion"])}</p><p class="c2">{h(s["conclusion2"])}</p>{foot}</section>')
+    if kind == "centrality":   # slide 8 only: question, scatter, traffic definitions, United States, correlations, semantics
+        defs = "".join(f"<p>{h(d)}</p>" for d in s["defs"])
+        return (f'<section class="slide cen"><h2>{h(s["title"])}</h2><p class="obj">{h(s["objective"])}</p>'
+                f'<img class="sc" src="{html_src(s["scatter"])}" alt="Observed human traffic against expected shortest-path traffic, one dot per article">'
+                f'<img class="rt" src="{html_src(s["routes"])}" alt="Illustrative example: a human route and a shortest path">'
+                f'<div class="defs">{defs}</div>'
+                f'<img class="us" src="{html_src(s["us_bars"])}" alt="United States: observed 16.8% against expected 9.2%">'
+                f'<img class="cb" src="{html_src(s["corr_bars"])}" alt="Spearman correlation of human traffic with five measures">'
+                f'<p class="cn">{h(s["corr_note"])}</p>'
+                f'<div class="sem"><p class="ov">Over-used by humans</p><p class="li">{" · ".join(html.escape(x) for x in s["over"])}</p>'
+                f'<p class="un">Under-used by humans</p><p class="li">{" · ".join(html.escape(x) for x in s["under"])}</p>'
+                f'<p class="sn">{h(s["sem_note"])}</p></div>'
+                f'<p class="c1">{h(s["conclusion"])}</p><p class="c2">{h(s["conclusion2"])}</p>{foot}</section>')
     if kind == "fig" and wide(s):
         half = (len(s["bullets"]) + 1) // 2
         body = f'<div class="body wide"><div class="figbox">{img()}</div><div class="cols">{ul(s["bullets"][:half])}{ul(s["bullets"][half:])}</div></div>'
@@ -230,6 +243,23 @@ tbody tr:last-child td { border-bottom: 2px solid #1a1a1a; }
 .sw .cue { margin: 8px 0 0; font-size: 15.5px; font-style: italic; color: #777; }
 .sw .c1 { position: absolute; left: 90px; top: 734px; width: 1420px; margin: 0; font-size: 29px; font-weight: 700; color: #1a1a1a; }
 .sw .c2 { position: absolute; left: 90px; top: 776px; width: 1420px; margin: 0; font-size: 21px; font-style: italic; color: #444; }
+/* slide 8 (centrality and human navigation): fixed positions, 120 px = 1 inch of the PowerPoint version */
+.cen .obj { position: absolute; left: 90px; top: 138px; width: 1420px; margin: 0; font-size: 27px; font-style: italic; color: #333; }
+.cen .sc { position: absolute; left: 86px; top: 194px; width: 654px; }
+.cen .rt { position: absolute; left: 774px; top: 196px; width: 360px; }
+.cen .defs { position: absolute; left: 1146px; top: 200px; width: 364px; }
+.cen .defs p { margin: 0 0 10px; font-size: 17.5px; line-height: 1.3; color: #333; }
+.cen .us { position: absolute; left: 774px; top: 376px; width: 732px; }
+.cen .cb { position: absolute; left: 774px; top: 498px; width: 372px; }
+.cen .cn { position: absolute; left: 774px; top: 694px; width: 400px; margin: 0; font-size: 16px; font-style: italic; color: #555; }
+.cen .sem { position: absolute; left: 1198px; top: 500px; width: 312px; }
+.cen .sem p { margin: 0; }
+.cen .ov { font-size: 19px; font-weight: 700; color: #e34948; }
+.cen .un { font-size: 19px; font-weight: 700; color: #7a7a7a; margin-top: 10px !important; }
+.cen .li { font-size: 21px; color: #1a1a1a; margin-top: 2px !important; }
+.cen .sn { font-size: 16.5px; line-height: 1.3; color: #444; margin-top: 12px !important; }
+.cen .c1 { position: absolute; left: 90px; top: 738px; width: 1420px; margin: 0; font-size: 29px; font-weight: 700; color: #1a1a1a; }
+.cen .c2 { position: absolute; left: 90px; top: 780px; width: 1420px; margin: 0; font-size: 21px; font-style: italic; color: #444; }
 #live { position: fixed; inset: 0; background: #fff; display: flex; visibility: hidden; z-index: 5; }
 #live.on { visibility: visible; }
 #live iframe { flex: 1; border: 0; width: 100%; height: 100%; }
@@ -538,6 +568,24 @@ def build_pptx(path: Path) -> None:
             slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
             text(slide, 0.75, 6.12, 11.83, 0.36, [s["conclusion"]], size=17, color=INK, bold=True, after=0)
             text(slide, 0.75, 6.47, 11.83, 0.3, [s["conclusion2"]], size=12.5, color="444444", after=0)
+            slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
+        elif kind == "centrality":   # slide 8 only
+            text(slide, 0.75, 1.15, 11.83, 0.4, [s["objective"]], size=16, color=BODY, name="Objective")
+            slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
+            picture(slide, s["scatter"], 0.72, 1.6, 5.45, 4.45)
+            picture(slide, s["routes"], 6.45, 1.62, 3.0, 1.43)
+            text(slide, 9.55, 1.66, 3.03, 1.4, s["defs"], size=10.5, color=BODY, after=6)
+            picture(slide, s["us_bars"], 6.45, 3.12, 6.1, 0.95)
+            picture(slide, s["corr_bars"], 6.45, 4.15, 3.1, 1.6)
+            text(slide, 6.45, 5.78, 3.35, 0.25, [s["corr_note"]], size=10, color="555555", after=0)
+            slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
+            text(slide, 9.98, 4.17, 2.6, 0.28, ["Over-used by humans"], size=11.5, color="E34948", bold=True, after=0)
+            text(slide, 9.98, 4.45, 2.6, 0.3, [" · ".join(s["over"])], size=12.5, color=INK, after=0)
+            text(slide, 9.98, 4.85, 2.6, 0.28, ["Under-used by humans"], size=11.5, color="7A7A7A", bold=True, after=0)
+            text(slide, 9.98, 5.13, 2.6, 0.3, [" · ".join(s["under"])], size=12.5, color=INK, after=0)
+            text(slide, 9.98, 5.5, 2.6, 0.55, [s["sem_note"]], size=10, color="444444", after=0)
+            text(slide, 0.75, 6.15, 11.83, 0.36, [s["conclusion"]], size=17, color=INK, bold=True, after=0)
+            text(slide, 0.75, 6.5, 11.83, 0.3, [s["conclusion2"]], size=12.5, color="444444", after=0)
             slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
         elif kind == "fig" and wide(s):
             half = (len(s["bullets"]) + 1) // 2

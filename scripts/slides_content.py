@@ -135,17 +135,32 @@ IF ASKED which category is hardest to reach: IT and Science targets need about 3
     ),
     dict(
         who='Kalpit',
-        kind='fig',
+        kind='centrality',
         title='Centrality and human navigation',
-        bullets=['United States lies on 16.8% of completed games, against 9.2% for shortest paths of the same games.', 'Human traffic per article correlates with PageRank and with expected traffic (Spearman ρ = 0.86).', 'Broad concepts are over-used: Animal, Plant, North America.'],
-        fig='results/figures/08_hubs.png',
-        fig_alt='Observed human traffic against expected traffic, one dot per article',
-        notes="""[notebook section 7]
-SAY: Which articles are central, and do people use them? United States lies on 16.8% of finished games; if everyone had taken a shortest path, it would be 9.2%.
-SAY: Human traffic per article follows centrality: Spearman correlation 0.86 with PageRank and with expected traffic.
-SAY: Expected traffic is our own measure: betweenness counted only over the games that were actually played. Each dot is an article: across, expected traffic; up, real human traffic. Dots above the line are over-used.
-SAY: People over-use broad topics that organise knowledge: Animal, Plant, North America. They under-use pages like Argentina or the century pages, which have many links but whose topic does not suggest the target.
-IF ASKED why not plain betweenness: it counts all pairs, but people played some pairs over a thousand times. Correlations: 0.82 betweenness, 0.86 PageRank, 0.85 in-degree, 0.86 expected traffic.""",
+        objective='Do humans use the same hubs as shortest-path algorithms, or do they prefer semantically meaningful articles?',
+        scatter='results/figures/s8_hubs_scatter.png',
+        routes='results/figures/s8_routes.png',
+        defs=['**Observed traffic:** share of completed human games that pass through an article.',
+              '**Expected traffic:** share of the same games that would pass through it if players followed uniformly chosen shortest paths.'],
+        us_bars='results/figures/s8_us_bars.png',
+        corr_bars='results/figures/s8_corr_bars.png',
+        corr_note='Higher correlation means stronger agreement with human traffic rankings.',
+        over=['Animal', 'Plant', 'North America'],
+        under=['Argentina', '19th and 21st century'],
+        sem_note='Humans favour broad, semantically useful concepts; shortest paths only minimise the number of clicks.',
+        conclusion='Human navigation reflects both network centrality and semantic understanding.',
+        conclusion2='This motivates combining semantic similarity with hub awareness in our navigation algorithms.',
+        notes="""[notebook section 7; results/hubs.csv; scripts/09_slide8_figures.py]
+SAY: The question: do people pass through the same hub articles that shortest paths use, or do they prefer articles whose meaning helps them?
+SAY: Two measures, shown with the small example: observed traffic is the share of completed human games that pass through an article. Expected traffic is the share of the same games that would pass through it if every player had taken a shortest path, chosen uniformly among the shortest ones. In the example the person goes through a broad concept, the shortest path through a shortcut article.
+SAY: In the scatter plot each dot is one article: across is expected traffic, up is observed human traffic, both on log scales. On the dashed line people use an article exactly as often as shortest paths would. Above it, people over-use it; below it, they under-use it.
+SAY: United States: 16.8% of human games against 9.2% expected, so people use it about 1.8 times as often as expected.
+SAY: Over all articles, human traffic ranks articles much like the centrality measures do: Spearman correlation 0.86 with PageRank and with expected traffic, 0.85 with in-degree, 0.82 with betweenness, and only 0.52 with out-degree. A higher value means the rankings agree more; it is agreement, not a prediction or a cause.
+SAY: Where they differ: people over-use broad concepts such as Animal, Plant and North America, and under-use Argentina and the century pages, which have many links but whose topic does not point to the target. People choose by meaning; shortest paths only count clicks.
+SAY: So human navigation reflects both network centrality and semantic understanding, which is why our text plus hubs navigator combines the two. Over to Pushkar.
+IF ASKED why not plain betweenness: it counts all pairs, but people played particular pairs, some over 1,000 times; expected traffic counts only the games that were played.
+IF ASKED if people always prefer hubs: no. These are totals over completed games; individual players differ, and some hubs, such as Argentina, are used less than expected.
+IF ASKED why the scatter has fewer dots than articles: on log scales only articles with some traffic in both measures can be drawn (3,289 of 4,604).""",
     ),
     dict(
         who='Kalpit',
