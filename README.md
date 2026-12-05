@@ -164,6 +164,7 @@ python scripts/05_network_structure.py  # degrees, small world, communities, rob
 python scripts/07_slide6_figures.py     # the annotated degree plots and concept diagram used on slide 7
 python scripts/08_slide7_figures.py     # the small-world concept diagram and comparison bars used on slide 8
 python scripts/09_slide8_figures.py     # the hub scatter, route example and bar charts used on slide 9
+python scripts/10_slide10_figures.py    # the robustness curves and community diagram used on slide 10
 python -m pytest                   # 17 tests
 ```
 

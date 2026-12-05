@@ -216,16 +216,32 @@ IF ASKED why the scatter has fewer dots than articles: on log scales only articl
     ),
     dict(
         who='Kalpit',
-        kind='fig',
+        kind='robust',
         title='Robustness and community structure',
-        bullets=['Removing the best-connected 5% of articles raises the mean path from 3.2 to 3.9 clicks; removing a random 5% leaves it at 3.2.', 'Louvain: 21 communities (modularity 0.37), each around a hub such as United States, India or Earth.', "Communities follow regions and themes more than Wikipedia's categories (NMI 0.24)."],
-        fig='results/figures/18_robustness.png',
-        fig_alt='Connectivity and path length when articles are removed, hubs first or at random',
-        notes="""[scripts/05_network_structure.py]
-SAY: Robustness. We removed articles, either the best-connected first or at random, and measured what is left. Removing a random 5% keeps the mean path at 3.2 clicks; removing the best-connected 5% raises it to 3.9, and 20% to 5.5. Wikipedia survives random failures but not the loss of its hubs.
-SAY: Communities. Louvain finds 21 communities with modularity 0.37. Each is built around a hub: United States, India, the United Kingdom, France, Earth, the Internet. They agree only weakly with Wikipedia's own top-level categories (normalised mutual information 0.24): a community mixes the geography, history and people of one region.
-IF ASKED why hubs matter so much: degree assortativity is negative (-0.12), so hubs link mostly to small articles and act as shortcuts. With 20% of hubs removed, connected pairs fall from 88% to 72%.
-That ends my part. Pushkar now shows how our navigators use this network.""",
+        left_head='Robustness',
+        robust_fig='results/figures/s10_robustness.png',
+        results=[('Random 5% removal', '3.2 → 3.2 clicks', 'grey'), ('Targeted 5% removal', '3.2 → 3.9 clicks', 'red'),
+                 ('Targeted 20% removal', '3.2 → 5.5 clicks', 'red')],
+        left_takeaway='Removing hubs destroys shortcuts and reduces connectivity.',
+        right_head='Community structure',
+        comm_fig='results/figures/s10_communities.png',
+        stats=[('21', 'communities', 'groups found with Louvain'),
+               ('0.37', 'modularity', 'many more links inside groups than chance'),
+               ('0.24', 'NMI', "weak agreement with Wikipedia's categories")],
+        right_takeaway='Hyperlinks group articles by regions and themes, not just subject categories.',
+        notes="""[scripts/05_network_structure.py, results/robustness.csv, results/network_structure.json, scripts/10_slide10_figures.py]
+SAY (60-90 s): Two questions about the structure. First, robustness: what happens if articles disappear? We remove articles in two ways. Random removal deletes articles chosen at random. Targeted removal deletes the best-connected articles first. Left plot: the share of pairs that can still reach each other. Right plot: the average number of clicks between pairs that are still connected. Random removal barely matters: after removing 5%, paths are still 3.2 clicks. Targeted removal hurts: 3.9 clicks after 5%, 5.5 after 20%, and connected pairs fall from 88% to 72%. So the hubs are the shortcuts. Second, communities: Louvain finds 21 groups of densely linked articles, with modularity 0.37. Each group forms around a hub such as United States, India or Earth, and the groups agree only weakly with Wikipedia's own categories, NMI 0.24. Hyperlinks group articles by regions and themes, not just by subject. That ends my part; Pushkar now shows how our navigators use this network.
+
+RANDOM vs TARGETED REMOVAL: random removal models chance failures: every article is equally likely to go. Targeted removal models an attack on the most important articles: we sort articles by total degree once, at the start, and remove them in that order (the order is not recomputed after each removal). Random removal uses one random order (seed 0).
+WHY TOTAL DEGREE (in + out): an article matters for paths in both directions, as a place many paths go into (in-degree) and as a place with many ways out (out-degree). Total degree is the standard, simple choice for a targeted attack (Albert, Jeong and Barabasi, 2000). Betweenness would be another choice; it is slower and gives a similar ordering for the top hubs.
+HOW TO READ THE PLOTS: x-axis = percentage of articles removed (0, 1, 2, 5, 10, 20%). Left y-axis = share of ordered pairs of the remaining articles that are still connected by a directed path (87.7% before any removal). Right y-axis = mean shortest path, in clicks, over the remaining pairs that are still connected. Red = hubs first, grey = random. The steeper the red line compared with grey, the more the network depends on its hubs.
+LOUVAIN, HOW IT WORKS: start with every article in its own group. Move each article to the neighbouring group that most increases modularity, until no move helps. Then merge each group into a single node and repeat on the smaller network. Stop when nothing improves. We ran the networkx implementation on the undirected version of the graph, default resolution, seed 0.
+WHY LOUVAIN: it is fast enough for 120,000 links, it optimises a clear quantity (modularity) that we can report, and it does not need the number of communities in advance. Girvan-Newman recomputes betweenness after every edge removal and is far too slow here. Spectral clustering needs the number of clusters chosen in advance. Label propagation is fast but unstable and optimises no explicit objective. Infomap, which follows the flow of random walks, would be a natural comparison and is future work.
+MODULARITY: the fraction of links that fall inside communities minus the fraction expected if links were placed at random while keeping every article's degree. 0 means no community structure; values above about 0.3 are usually taken as clear structure (Newman and Girvan). Ours is 0.37.
+NMI (normalised mutual information): how much knowing an article's community tells you about its Wikipedia category, scaled from 0 (independent) to 1 (identical groupings). We compared the 21 communities with each article's first-listed top-level category (16 labels, including Uncategorised). 0.24 = weak agreement.
+WHY NMI, NOT ACCURACY OR ARI: accuracy needs each community to correspond to one category, but community numbers are arbitrary labels and there are 21 communities against 16 categories, so there is no one-to-one matching. NMI compares two groupings without any matching and works with different numbers of groups; it is the usual measure in community detection. ARI (adjusted Rand index) would also be valid; we did not compute it.
+LIMITATIONS: Louvain is randomised, and we report one run (seed 0); modularity has a resolution limit, so very small communities can be merged into bigger ones; communities are computed on the undirected graph, so link direction is ignored; we named each community after its best-linked article; NMI uses only the first-listed category of each article; robustness uses a fixed removal order and one random draw, and measures structure, not navigation success.
+VIVA QUESTIONS: Why does path length grow when hubs go? Because many shortest paths run through hubs; without them paths must go the long way round. Would adaptive removal (recomputing degrees after each step) be worse? Yes, usually even more damaging. Is 0.37 high? It is above the usual 0.3 rule of thumb; we did not compare with a random graph. Does low NMI mean the categories are wrong? No; links and categories capture different things: links follow what articles are about together, categories follow the editors' subject taxonomy.""",
     ),
     dict(
         who='Pushkar',

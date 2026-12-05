@@ -173,6 +173,15 @@ def html_slide(n: int, s: dict) -> str:
     if kind == "demo":         # slide 6 only: just the title; D opens the live demo
         return (f'<section class="slide dm"><div class="dmc"><h1>{h(s["title"])}</h1><p class="sub">{h(s["sub"])}</p></div>'
                 f'{foot}</section>')
+    if kind == "robust":       # slide 10 only: robustness (left) and community structure (right)
+        res = "".join(f'<div class="rr"><span>{h(lab)}</span><b class="{col}">{h(val)}</b></div>' for lab, val, col in s["results"])
+        st = "".join(f'<div><b>{h(v)}</b><span class="nm">{h(n)}</span><span class="ex">{h(e)}</span></div>' for v, n, e in s["stats"])
+        return (f'<section class="slide rob"><h2>{h(s["title"])}</h2>'
+                f'<h3 class="lh">{h(s["left_head"])}</h3><h3 class="rh">{h(s["right_head"])}</h3>'
+                f'<img class="rf" src="{html_src(s["robust_fig"])}" alt="Pairs still connected and mean shortest path as articles are removed">'
+                f'<div class="res">{res}</div><p class="lt">{h(s["left_takeaway"])}</p>'
+                f'<img class="cf" src="{html_src(s["comm_fig"])}" alt="Illustrative example of three link communities">'
+                f'<div class="cst">{st}</div><p class="rt">{h(s["right_takeaway"]).replace(", not ", ",<br>not ")}</p>{foot}</section>')
     if kind == "fig" and wide(s):
         half = (len(s["bullets"]) + 1) // 2
         body = f'<div class="body wide"><div class="figbox">{img()}</div><div class="cols">{ul(s["bullets"][:half])}{ul(s["bullets"][half:])}</div></div>'
@@ -342,6 +351,20 @@ tbody tr:last-child td { border-bottom: 2px solid #1a1a1a; }
 /* slide 6 (live demo): the title only */
 .dm .dmc { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .dm .sub { font-size: 36px; color: #1f4e79; margin: 18px 0 0; }
+/* slide 10 (robustness and community structure): fixed positions, 120 px = 1 inch of the PowerPoint version */
+.rob h3 { position: absolute; top: 172px; margin: 0; font-size: 30px; color: #1a1a1a; }
+.rob .lh { left: 90px; } .rob .rh { left: 840px; }
+.rob .rf { position: absolute; left: 86px; top: 230px; width: 690px; }
+.rob .res { position: absolute; left: 90px; top: 562px; width: 690px; display: grid; gap: 8px; }
+.rob .rr { display: grid; grid-template-columns: 320px 1fr; font-size: 22px; color: #444; align-items: baseline; }
+.rob .rr b { font-size: 25px; } .rob .rr b.red { color: #e34948; } .rob .rr b.grey { color: #7a7a7a; }
+.rob .lt { position: absolute; left: 90px; top: 700px; width: 690px; margin: 0; font-size: 25px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
+.rob .cf { position: absolute; left: 836px; top: 234px; width: 670px; }
+.rob .cst { position: absolute; left: 840px; top: 534px; width: 670px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.rob .cst b { display: block; font-size: 50px; line-height: 1.05; color: #1f4e79; }
+.rob .cst .nm { display: block; font-size: 21px; font-weight: 700; color: #1a1a1a; }
+.rob .cst .ex { display: block; font-size: 17.5px; line-height: 1.3; color: #444; }
+.rob .rt { position: absolute; left: 840px; top: 700px; width: 670px; margin: 0; font-size: 25px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
 #live { position: fixed; inset: 0; background: #fff; display: flex; visibility: hidden; z-index: 5; }
 #live.on { visibility: visible; }
 #live iframe { flex: 1; border: 0; width: 100%; height: 100%; }
@@ -750,6 +773,25 @@ def build_pptx(path: Path) -> None:
                     r.font.bold = r_ == 0 or c_ in (0, 3)
                     r.font.color.rgb = rgb(INK if r_ == 0 else ACCENT if hi else INK if c_ in (0, 3) else BODY)
             text(slide, 0.75, 6.18, 11.83, 0.3, [s["footnote"]], size=12, color="666666", after=0)
+        elif kind == "robust":   # slide 10 only
+            text(slide, 0.75, 1.42, 5.75, 0.45, [s["left_head"]], size=19, color=INK, bold=True, name="Robustness heading")
+            text(slide, 7.0, 1.42, 5.58, 0.45, [s["right_head"]], size=19, color=INK, bold=True, name="Community heading")
+            picture(slide, s["robust_fig"], 0.72, 1.92, 5.75, 2.6)
+            for j, (lab, val, col) in enumerate(s["results"]):
+                y = 4.68 + j * 0.34
+                text(slide, 0.75, y, 2.65, 0.3, [lab], size=13, color="444444", after=0)
+                text(slide, 3.42, y - 0.02, 3.0, 0.32, [val], size=15, color="E34948" if col == "red" else "7A7A7A", bold=True, after=0)
+            text(slide, 0.75, 5.83, 5.75, 0.62, [s["left_takeaway"]], size=15, color=INK, bold=True, after=0)
+            picture(slide, s["comm_fig"], 6.97, 1.95, 5.58, 2.2)
+            cw = 5.58 / 3
+            for j, (val, nm, ex) in enumerate(s["stats"]):
+                x = 7.0 + j * cw
+                text(slide, x, 4.42, cw - 0.12, 0.55, [val], size=30, color=ACCENT, bold=True, after=0)
+                text(slide, x, 4.98, cw - 0.12, 0.3, [nm], size=12.5, color=INK, bold=True, after=0)
+                text(slide, x, 5.26, cw - 0.15, 0.48, [ex], size=10.5, color="444444", after=0)
+            rt_head, _, rt_tail = s["right_takeaway"].partition(", not ")      # two balanced lines
+            text(slide, 7.0, 5.83, 5.58, 0.62, [rt_head + ",", "not " + rt_tail] if rt_tail else [s["right_takeaway"]],
+                 size=15, color=INK, bold=True, after=0)
         elif kind == "fig" and wide(s):
             half = (len(s["bullets"]) + 1) // 2
             fh = 3.0 if half <= 2 else 2.6

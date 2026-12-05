@@ -130,6 +130,12 @@ def split_notes(notes: str):
             continue
         if line.startswith("DO"):
             continue                                      # replaced by the detailed DEMO_STEPS
+        if re.match(r"^[A-Z][A-Z ,()/.-]{3,}:", line) and not line.startswith(("SAY", "DO", "IF ASKED")):
+            asked.append(clean(line))
+            continue
+        if line.startswith("SAY ("):
+            say.append(clean(line[line.index(":") + 1:]))
+            continue
         if line.startswith("IF ASKED"):
             a = clean(line[len("IF ASKED"):].lstrip(" :"))
             asked.append(a[:1].upper() + a[1:])
@@ -145,6 +151,11 @@ def slide_lines(s: dict) -> list[str]:
             t = s["table"]
             out = [f"Table: {', '.join(clean(r[0]) for r in t['rows'])}."] + out
         return out
+    if s["kind"] == "robust":
+        return ([f"{s['left_head']}: robustness curves (real data), hubs-first removal in red, random removal in grey."]
+                + [f"{lab}: {val}" for lab, val, _ in s["results"]] + [f"Takeaway: {s['left_takeaway']}"]
+                + [f"{s['right_head']}: illustrative diagram of three communities around United States, India and Earth (not data)."]
+                + [f"{v} {n}: {e}" for v, n, e in s["stats"]] + [f"Takeaway: {s['right_takeaway']}"])
     if s["kind"] == "centrality":
         return ([f"Question: {s['objective']}"] + [clean(d) for d in s["defs"]]
                 + ["Scatter plot (real data): expected traffic through shortest paths across, observed human traffic up, one dot per "
