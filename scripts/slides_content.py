@@ -59,7 +59,7 @@ IF ASKED what we built: navigators that follow the same rule (they see only the 
         who='Lakshya',
         kind='two',
         title='Network model',
-        cols=[('Definition', ['Node: an article (4,604).', 'Directed edge u → v: page u contains a link to v (119,772 edges, unweighted).', 'Node attributes: article text and position in the category tree.', 'Human games: about 76,000 walks on this graph.']), ('Rationale', ['The out-links of a page are exactly what a player can see.', 'Links are one-way; only 22% are reciprocated, so the graph is directed.', 'Text and categories give the navigators a notion of semantic distance.'])],
+        cols=[('Definition', ['Node: an article (4,604).', 'Directed edge u → v: page u contains a link to v (119,772 edges, unweighted).', 'Node attributes: article text and position in the category tree.', 'Human games: about 76,000 walks on this graph.']), ('Rationale', ['The out-links of a page are exactly what a player can see.', 'Links are one-way; only 22% are reciprocated, so the graph is directed.'])],
         notes="""[notebook section 1; scripts/05_network_structure.py]
 SAY: Our network: every article is a node, and there is a directed edge from u to v when the page of u contains a link to v. 4,604 nodes and 119,772 edges, after dropping 110 self-links. Unweighted: a link is either there or not.
 SAY: Why this model: it is exactly what a player sees, the list of links on the current page. It must be directed, because a link is one-way; only 22% of links have a link back.
