@@ -21,7 +21,7 @@ whether extra long-range links help in the way Kleinberg's small-world model pre
 | `scripts/` | The pipeline (prepare, run notebook, build demo) and the slide builder. |
 | `tests/` | 17 unit tests for the code every reported number depends on. |
 | `results/` | Tables (CSV), headline numbers (`summary.json`) and figures (`figures/`). |
-| `docs/slides.html` | **The slides** to present from: 19 slides, four per speaker, the live demo built in (key D), speaker notes (key N). Open in a browser. |
+| `docs/slides.html` | **The slides** to present from: 20 slides (five for the first speaker, four for each of the others), the live demo built in (key D), speaker notes (key N). Open in a browser. |
 | `docs/slides.pptx` | The same slides for PowerPoint or Google Slides, with speaker notes. |
 | `docs/presentation_guide.md` | Running order of the 30-minute presentation, how to run slides and demo, likely questions. |
 
@@ -161,9 +161,9 @@ python scripts/02_run_notebook.py  # run every experiment, write results/       
 python scripts/03_build_demo.py    # export demo/data/ for the browser demo
 python scripts/04_build_slides.py  # docs/slides.html and docs/slides.pptx from scripts/slides_content.py
 python scripts/05_network_structure.py  # degrees, small world, communities, robustness (figures 16 to 18)
-python scripts/07_slide6_figures.py     # the annotated degree plots and concept diagram used on slide 6
-python scripts/08_slide7_figures.py     # the small-world concept diagram and comparison bars used on slide 7
-python scripts/09_slide8_figures.py     # the hub scatter, route example and bar charts used on slide 8
+python scripts/07_slide6_figures.py     # the annotated degree plots and concept diagram used on slide 7
+python scripts/08_slide7_figures.py     # the small-world concept diagram and comparison bars used on slide 8
+python scripts/09_slide8_figures.py     # the hub scatter, route example and bar charts used on slide 9
 python -m pytest                   # 17 tests
 ```
 
