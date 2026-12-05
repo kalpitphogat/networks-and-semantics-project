@@ -78,16 +78,27 @@ That ends my part. Kalpit now analyses the Wikipedia network itself.""",
     ),
     dict(
         who='Kalpit',
-        kind='fig',
+        kind='degree',
         title='Degree distribution',
-        bullets=['Heavy-tailed: the top 1% of articles receive 19% of all links (United States: 1,551).', 'Median article: 8 incoming and 19 outgoing links. A random graph of the same size has no such hubs.', '474 articles (10%) have no incoming link and cannot be reached at all.'],
-        fig='results/figures/16_degree_distribution.png',
-        fig_alt='In-degree and out-degree distributions against a random graph',
-        notes="""[scripts/05_network_structure.py]
-SAY: First the degree distribution. The plot shows, for each k, the share of articles with at least k links, on log-log axes. Blue is Wikipedia, grey a random graph with the same number of nodes and edges.
-SAY: In the random graph nobody has more than 45 incoming links. Wikipedia has a heavy tail: the top 1%, 46 articles, receive 19% of all links. United States alone has 1,551 incoming links. These hubs are mostly countries, regions and World War II.
-SAY: The median article has only 8 incoming and 19 outgoing links. And 474 articles, 10%, have no incoming link at all: they cannot be reached. That is why 12% of pairs have no path.
-IF ASKED if it is a power law: the tail is heavy and roughly straight on log-log axes, but we did not fit or test a power law, and with 4,604 nodes we would not claim one.""",
+        objective='Are Wikipedia hyperlinks distributed uniformly, or are they concentrated around a few highly connected articles?',
+        fig='results/figures/16a_degree_ccdf_annotated.png',
+        fig_alt='In-degree and out-degree CCDFs of Wikipedia against a random graph of the same size, annotated',
+        concept='results/figures/16b_hubs_vs_random_concept.png',
+        stats=[('26.01', 'mean in-degree and out-degree'), ('8', 'median in-degree'), ('19', 'median out-degree'),
+               ('1,551', 'incoming links to United States'), ('474', 'unreachable articles: no incoming link'),
+               ('≈19%', 'of incoming links go to the top 1% of articles')],
+        bars=[('Top 1% of articles (46)', 1.0, '1%'), ('Incoming links they receive', 18.7, '19%')],
+        caption=['CCDF: fraction of articles having at least k links. Both axes are logarithmic: each step is ×10.',
+                 "Random baseline: the same 4,604 nodes and 119,772 directed edges (mean in- and out-degree 26.01), but edges placed at random. Wikipedia's links are written by editors and carry meaning."],
+        conclusion='Wikipedia exhibits a heavy-tailed, hub-dominated structure, where a small fraction of articles receive a disproportionately large share of hyperlinks.',
+        notes="""[scripts/05_network_structure.py, scripts/07_slide6_figures.py]
+SAY: The question on this slide: are Wikipedia's links spread evenly, or concentrated on a few articles? To answer it we compare Wikipedia with a random graph that has exactly the same 4,604 nodes and 119,772 links, so the same mean degree, 26.01, but with the links placed at random.
+SAY: The plots show, for each k, the fraction of articles with at least k links. Both axes are logarithmic, so each step is ten times the previous one. Grey, the random graph: it drops off a cliff just after the mean, because every article has about 26 links. Blue, Wikipedia: it keeps going for two more orders of magnitude. That long tail is the highly connected hubs. United States alone has 1,551 incoming links.
+SAY: The small diagram on the left is only an illustration, not our data: a hub-dominated network next to a random one with the same number of nodes and links.
+SAY: The numbers: the median article has only 8 incoming and 19 outgoing links, far below the mean, because a few hubs pull the mean up. The top 1% of articles, 46 of them, receive about 19% of all incoming links. And 474 articles have no incoming link at all, so nobody can reach them by clicking.
+SAY: So Wikipedia is heavy-tailed and hub-dominated. Next: what this means for path lengths, the small-world structure.
+IF ASKED if it is a power law: it is heavy-tailed and roughly straight on log-log axes, but we did not fit or test a power law, and with 4,604 nodes we would not claim one.
+IF ASKED why the median is so far below the mean: a few articles with hundreds of links raise the mean; the typical article is small.""",
     ),
     dict(
         who='Kalpit',

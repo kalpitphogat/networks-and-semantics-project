@@ -145,6 +145,10 @@ def slide_lines(s: dict) -> list[str]:
             t = s["table"]
             out = [f"Table: {', '.join(clean(r[0]) for r in t['rows'])}."] + out
         return out
+    if s["kind"] == "degree":
+        return ([f"Question: {s['objective']}"] + [f"{v}: {lab}" for v, lab in s["stats"]]
+                + ["Plots: in- and out-degree CCDFs against the same-size random graph; small conceptual diagram of a hub network and a random network."]
+                + [f"Conclusion: {s['conclusion']}"])
     if s["kind"] == "two":
         return [f"{clean(h)}: {clean(p)}" for h, ps in s["cols"] for p in ps]
     if s["kind"] == "refs":

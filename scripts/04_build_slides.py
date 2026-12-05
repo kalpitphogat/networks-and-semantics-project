@@ -98,6 +98,17 @@ def html_slide(n: int, s: dict) -> str:
     if kind == "end":
         return (f'<section class="slide end"><h1>{h(s["title"])}</h1><p class="sub">{h(s["sub"])}</p>'
                 f'<p class="course">{html.escape(COURSE)}</p></section>')
+    if kind == "degree":       # slide 6 only: objective, annotated plots, concept diagram, statistics, bars, conclusion
+        stats = "".join(f'<div class="st"><b>{h(v)}</b><span>{h(lab)}</span></div>' for v, lab in s["stats"])
+        bars = "".join(f'<div class="br"><span class="bl">{h(lab)}</span><span class="bt"><i style="width:{pct}%"></i></span>'
+                       f'<span class="bv">{h(txt)}</span></div>' for lab, pct, txt in s["bars"])
+        cap = "".join(f"<p>{h(c)}</p>" for c in s["caption"])
+        return (f'<section class="slide deg"><h2>{h(s["title"])}</h2>'
+                f'<p class="obj">{h(s["objective"])}</p>'
+                f'<img class="concept" src="{html_src(s["concept"])}" alt="Conceptual illustration: hub-dominated and random networks">'
+                f'<div class="stats">{stats}</div><div class="bars">{bars}</div>'
+                f'<img class="ccdf" src="{html_src(s["fig"])}" alt="{html.escape(s.get("fig_alt", ""))}">'
+                f'<div class="cap">{cap}</div><p class="concl">{h(s["conclusion"])}</p>{foot}</section>')
     if kind == "fig" and wide(s):
         half = (len(s["bullets"]) + 1) // 2
         body = f'<div class="body wide"><div class="figbox">{img()}</div><div class="cols">{ul(s["bullets"][:half])}{ul(s["bullets"][half:])}</div></div>'
@@ -158,6 +169,21 @@ tbody tr:last-child td { border-bottom: 2px solid #1a1a1a; }
 .end { justify-content: center; align-items: center; text-align: center; }
 .end .sub { font-size: 36px; color: #1f4e79; margin: 18px 0 40px; }
 .end .course { font-size: 20px; color: #7a7a7a; }
+/* slide 6 (degree distribution): fixed positions, 120 px = 1 inch of the PowerPoint version */
+.deg .obj { position: absolute; left: 90px; top: 138px; width: 1420px; margin: 0; font-size: 27px; font-style: italic; color: #333; }
+.deg .concept { position: absolute; left: 90px; top: 206px; width: 546px; }
+.deg .stats { position: absolute; left: 90px; top: 462px; width: 546px; display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 10px; column-gap: 16px; }
+.deg .st b { display: block; font-size: 34px; line-height: 1.1; color: #1f4e79; }
+.deg .st span { display: block; font-size: 17px; line-height: 1.25; color: #333; }
+.deg .bars { position: absolute; left: 90px; top: 650px; width: 546px; display: grid; gap: 10px; }
+.deg .br { display: grid; grid-template-columns: 228px 1fr 52px; align-items: center; gap: 10px; font-size: 17px; color: #333; }
+.deg .bt { height: 18px; background: #e6e6e6; display: block; }
+.deg .bt i { display: block; height: 100%; background: #1f4e79; min-width: 3px; }
+.deg .bv { font-weight: 700; color: #1f4e79; }
+.deg .ccdf { position: absolute; left: 672px; top: 200px; width: 838px; }
+.deg .cap { position: absolute; left: 672px; top: 632px; width: 838px; }
+.deg .cap p { margin: 0 0 6px; font-size: 18px; line-height: 1.35; color: #555; }
+.deg .concl { position: absolute; left: 90px; top: 752px; width: 1420px; margin: 0; font-size: 23px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
 #live { position: fixed; inset: 0; background: #fff; display: flex; visibility: hidden; z-index: 5; }
 #live.on { visibility: visible; }
 #live iframe { flex: 1; border: 0; width: 100%; height: 100%; }
@@ -395,7 +421,29 @@ def build_pptx(path: Path) -> None:
 
         text(slide, 0.75, 0.5, 11.83, 0.8, [s["title"]], size=30, color=ACCENT, bold=True, name="Title")
         y0, y1 = 1.6, 6.75
-        if kind == "fig" and wide(s):
+        if kind == "degree":    # slide 6 only
+            text(slide, 0.75, 1.15, 11.83, 0.4, [s["objective"]], size=16, color=BODY, name="Objective")
+            slide.shapes[-1].text_frame.paragraphs[0].runs[0].font.italic = True
+            picture(slide, s["concept"], 0.75, 1.72, 4.55, 2.05)
+            cw, rh = 1.52, 0.74
+            for j, (val, lab) in enumerate(s["stats"]):
+                x, y = 0.75 + (j % 3) * cw, 3.86 + (j // 3) * rh
+                text(slide, x, y, cw - 0.1, 0.36, [val], size=20, color=ACCENT, bold=True, after=0)
+                text(slide, x, y + 0.34, cw - 0.12, 0.4, [lab], size=10, color=BODY, after=0)
+            from pptx.enum.shapes import MSO_SHAPE
+            for j, (lab, pct, txt) in enumerate(s["bars"]):
+                y = 5.45 + j * 0.3
+                text(slide, 0.75, y, 1.9, 0.26, [lab], size=10.5, color=BODY, after=0, anchor=MSO_ANCHOR.MIDDLE)
+                for w_, col in [(2.05, "E6E6E6"), (max(0.03, 2.05 * pct / 100), ACCENT)]:
+                    r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(2.7), Inches(y + 0.055), Inches(w_), Inches(0.15))
+                    r.fill.solid(); r.fill.fore_color.rgb = rgb(col); r.line.fill.background(); r.shadow.inherit = False
+                text(slide, 4.83, y, 0.5, 0.26, [txt], size=10.5, color=ACCENT, bold=True, after=0, anchor=MSO_ANCHOR.MIDDLE)
+            picture(slide, s["fig"], 5.6, 1.67, 6.98, 3.55)
+            text(slide, 5.6, 5.3, 6.98, 0.8, s["caption"], size=11, color="555555", after=4)
+            head, _, tail = s["conclusion"].partition(", where ")     # two balanced lines
+            text(slide, 0.75, 6.12, 11.83, 0.62, [head + ",", "where " + tail] if tail else [s["conclusion"]],
+                 size=15, color=INK, bold=True, after=0)
+        elif kind == "fig" and wide(s):
             half = (len(s["bullets"]) + 1) // 2
             fh = 3.0 if half <= 2 else 2.6
             picture(slide, s["fig"], 0.75, y0, 11.83, fh)

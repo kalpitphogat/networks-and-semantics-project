@@ -161,6 +161,7 @@ python scripts/02_run_notebook.py  # run every experiment, write results/       
 python scripts/03_build_demo.py    # export demo/data/ for the browser demo
 python scripts/04_build_slides.py  # docs/slides.html and docs/slides.pptx from scripts/slides_content.py
 python scripts/05_network_structure.py  # degrees, small world, communities, robustness (figures 16 to 18)
+python scripts/07_slide6_figures.py     # the annotated degree plots and concept diagram used on slide 6
 python -m pytest                   # 17 tests
 ```
 
