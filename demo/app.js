@@ -763,7 +763,7 @@ function setStage(on) {
   $("stageBtn").classList.toggle("on", on);
   // presenter mode: the map gets the whole left column, the drift chart sits under the route cards
   if (on) $("routes").after(driftCard); else driftHome.appendChild(driftCard);
-  requestAnimationFrame(redrawAll);
+  requestAnimationFrame(() => { if (state.s >= 0 && state.t >= 0) render(); redrawAll(); });   // cards follow the mode
 }
 $("stageBtn").onclick = () => setStage(!document.documentElement.classList.contains("stage"));
 if (EMBED) document.documentElement.classList.add("embed");
