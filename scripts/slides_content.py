@@ -96,7 +96,7 @@ IF ASKED what clustering is: two of your friends also know each other; Kalpit me
             '**Grid:** n × n nodes. Each node links to its **4 neighbours** and has **one long-range link**.',
             '**Task:** get a message from a start node to **one target** among the n² nodes.',
             '**Greedy routing:** each node passes the message to its contact **closest to the target** (grid distance d).',
-            '**α** sets how long the long-range links are: P(u → v) ∝ d(u, v)^−α.',
+            '**α (alpha):** decides how far the long-range link usually reaches. Small α: it can go far. Large α: it stays close.',
         ],
         table={
             'head': ['α', 'Long-range link goes', 'Near · medium · far¹', 'Greedy routing', 'Result'],
