@@ -176,11 +176,9 @@ def slide_lines(s: dict) -> list[str]:
         return [clean(s["lead"])] + [f"{name} ({year}), {tag.lower()}: " + " ".join(clean(x) for x in pts)
                                      for name, year, tag, pts in s["steps"]]
     if s["kind"] == "kmodel":
-        w = s["why"]
         return ([clean(x) for x in s["setup"]]
-                + [f"{r[0]}: {r[1]}; links near · medium · far {r[2]}; {r[3]}; {r[4]}." for r in s["table"]["rows"]]
-                + [clean(s["footnote"]), clean(w["head"])] + [clean(x) for x in w["items"]]
-                + [clean(w["formula"]), clean(w["end"])])
+                + [f"{r[0]}: links near · medium · far {r[1]}; {r[2]}; {r[3]}." for r in s["table"]["rows"]]
+                + [clean(s["footnote"])])
     if s["kind"] == "demo":
         return [f"{s['title']}: {s['sub']} (only the title is on the slide; press D)."]
 

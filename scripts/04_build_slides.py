@@ -161,18 +161,15 @@ def html_slide(n: int, s: dict) -> str:
         flow = '<div class="arw">→</div>'.join(boxes)
         return (f'<section class="slide orig"><h2>{h(s["title"])}</h2><p class="lead">{h(s["lead"])}</p>'
                 f'<div class="flow">{flow}</div>{foot}</section>')
-    if kind == "kmodel":       # slide 5 only: the model, a table of three alpha values, why alpha = 2 with the formula
-        t, w = s["table"], s["why"]
+    if kind == "kmodel":       # slide 5 only: the model and a table of three alpha values
+        t = s["table"]
         head = "".join(f"<th>{h(c)}</th>" for c in t["head"])
         rows = "".join(f'<tr{" class=hi" if i in t["hi"] else ""}>' + "".join(f"<td>{h(c)}</td>" for c in r) + "</tr>"
                        for i, r in enumerate(t["rows"]))
-        items = "".join(f"<li>{h(x)}</li>" for x in w["items"])
         return (f'<section class="slide km"><h2>{h(s["title"])}</h2>{ul(s["setup"]).replace("<ul>", "<ul class=su>", 1)}'
-                f'<table class="kt"><colgroup><col style="width:9%"><col style="width:23%"><col style="width:18%">'
-                f'<col style="width:34%"><col style="width:16%"></colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
-                f'<p class="fn">{h(s["footnote"])}</p>'
-                f'<div class="why"><p class="wh">{h(w["head"])}</p><ol>{items}</ol><p class="fm">{h(w["formula"])}</p>'
-                f'<p class="we">{h(w["end"])}</p></div>{foot}</section>')
+                f'<table class="kt"><colgroup><col style="width:12%"><col style="width:23%"><col style="width:43%">'
+                f'<col style="width:22%"></colgroup><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table>'
+                f'<p class="fn">{h(s["footnote"])}</p>{foot}</section>')
     if kind == "demo":         # slide 6 only: just the title; D opens the live demo
         return (f'<section class="slide dm"><div class="dmc"><h1>{h(s["title"])}</h1><p class="sub">{h(s["sub"])}</p></div>'
                 f'{foot}</section>')
@@ -331,23 +328,17 @@ tbody tr:last-child td { border-bottom: 2px solid #1a1a1a; }
 .orig .q { margin: 8px 0 0; font-size: 28px; line-height: 1.4; color: #fff; }
 .orig .q b { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .orig .arw { align-self: center; text-align: center; font-size: 52px; color: #1f4e79; }
-/* slide 5 (Kleinberg's model): setup, table of alpha, why alpha = 2 */
-.km .su { position: absolute; left: 90px; top: 136px; width: 1420px; grid-template-columns: 1fr 1fr; gap: 10px 56px; }
-.km .su li { font-size: 22px; line-height: 1.35; }
-.km .kt { position: absolute; left: 90px; top: 290px; width: 1420px; table-layout: fixed; font-size: 21px; }
-.km .kt th { padding: 9px 12px; font-size: 19px; }
-.km .kt td { padding: 9px 12px; vertical-align: middle; line-height: 1.3; }
+/* slide 5 (Kleinberg's model): setup and a table of alpha */
+.km .su { position: absolute; left: 90px; top: 160px; width: 1420px; grid-template-columns: 1fr 1fr; gap: 22px 64px; }
+.km .su li { font-size: 25px; line-height: 1.38; }
+.km .kt { position: absolute; left: 90px; top: 392px; width: 1420px; table-layout: fixed; font-size: 25px; }
+.km .kt th { padding: 14px 16px; font-size: 22px; }
+.km .kt td { padding: 22px 16px; vertical-align: middle; line-height: 1.32; }
 .km .kt td:first-child { font-weight: 700; color: #1a1a1a; white-space: nowrap; }
-.km .kt td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km .kt td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .km .kt td:last-child { font-weight: 700; }
 .km .kt tr.hi td { background: #e8f0f8; color: #1f4e79; }
-.km .fn { position: absolute; left: 90px; top: 532px; width: 1420px; margin: 0; font-size: 16px; color: #666; }
-.km .why { position: absolute; left: 90px; top: 574px; width: 1420px; background: #f5f8fb; border-left: 6px solid #1f4e79; padding: 16px 28px 16px; }
-.km .wh { margin: 0 0 6px; font-size: 23px; font-weight: 700; color: #1a1a1a; }
-.km .why ol { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
-.km .why ol li { font-size: 21px; line-height: 1.35; color: #333; }
-.km .fm { margin: 10px 0 8px; font-size: 27px; color: #1f4e79; font-family: "Cambria Math", Cambria, "Times New Roman", serif; white-space: pre; }
-.km .we { margin: 0; font-size: 21px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
+.km .fn { position: absolute; left: 90px; top: 704px; width: 1420px; margin: 0; font-size: 18px; color: #666; }
 /* slide 6 (live demo): the title only */
 .dm .dmc { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .dm .sub { font-size: 36px; color: #1f4e79; margin: 18px 0 0; }
@@ -733,22 +724,21 @@ def build_pptx(path: Path) -> None:
                     a = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + bw + 0.1), Inches(by + bh / 2 - 0.15), Inches(gap - 0.2), Inches(0.3))
                     a.fill.solid(); a.fill.fore_color.rgb = rgb(ACCENT); a.line.fill.background(); a.shadow.inherit = False
         elif kind == "kmodel":      # slide 5 only
-            from pptx.enum.shapes import MSO_SHAPE
             su = s["setup"]
-            text(slide, 0.75, 1.2, 5.75, 1.0, su[0::2], size=14, color=BODY, bullets=True, after=6)
-            text(slide, 6.85, 1.2, 5.73, 1.0, su[1::2], size=14, color=BODY, bullets=True, after=6)
-            t = s["table"]; widths = [0.95, 2.6, 2.05, 4.05, 2.18]; nr = len(t["rows"]) + 1
-            shp = slide.shapes.add_table(nr, 5, Inches(0.75), Inches(2.35), Inches(sum(widths)), Inches(0.42 + 0.5 * (nr - 1))); shp.name = "Table"
+            text(slide, 0.75, 1.33, 5.75, 1.6, su[0::2], size=17, color=BODY, bullets=True, after=10)
+            text(slide, 6.85, 1.33, 5.73, 1.6, su[1::2], size=17, color=BODY, bullets=True, after=10)
+            t = s["table"]; widths = [1.42, 2.72, 5.09, 2.6]; nr = len(t["rows"]) + 1
+            shp = slide.shapes.add_table(nr, 4, Inches(0.75), Inches(3.27), Inches(sum(widths)), Inches(0.5 + 0.75 * (nr - 1))); shp.name = "Table"
             tbl = shp.table; tbl.first_row = True; tbl.horz_banding = False
             for j, wd in enumerate(widths):
                 tbl.columns[j].width = Inches(wd)
             for r_ in range(nr):
-                tbl.rows[r_].height = Inches(0.42 if r_ == 0 else 0.5)
+                tbl.rows[r_].height = Inches(0.5 if r_ == 0 else 0.75)
                 hi = r_ > 0 and (r_ - 1) in t["hi"]
-                for c_ in range(5):
+                for c_ in range(4):
                     cell = tbl.cell(r_, c_)
                     cell.fill.solid(); cell.fill.fore_color.rgb = rgb(HEAD_BG if r_ == 0 else "E8F0F8" if hi else "FFFFFF")
-                    cell.margin_left = cell.margin_right = Inches(0.1); cell.margin_top = cell.margin_bottom = Inches(0.03)
+                    cell.margin_left = cell.margin_right = Inches(0.13); cell.margin_top = cell.margin_bottom = Inches(0.05)
                     cell.vertical_anchor = MSO_ANCHOR.MIDDLE
                     border(cell, "a:lnL", 0, ""); border(cell, "a:lnR", 0, "")
                     border(cell, "a:lnT", 1.5 if r_ <= 1 else 0.5, INK if r_ <= 1 else RULE)
@@ -756,20 +746,10 @@ def build_pptx(path: Path) -> None:
                     val = t["head"][c_] if r_ == 0 else t["rows"][r_ - 1][c_]
                     p = cell.text_frame.paragraphs[0]; cell.text_frame.word_wrap = True
                     r = p.add_run(); r.text = val; r.font.name = FONT
-                    r.font.size = Pt(12 if r_ == 0 else 13)
-                    r.font.bold = r_ == 0 or c_ in (0, 4)
-                    r.font.color.rgb = rgb(INK if r_ == 0 else ACCENT if hi else INK if c_ in (0, 4) else BODY)
-            text(slide, 0.75, 4.38, 11.83, 0.25, [s["footnote"]], size=10, color="666666", after=0)
-            w = s["why"]
-            for x_, w_, col in [(0.75, 11.83, "F5F8FB"), (0.75, 0.05, ACCENT)]:
-                r = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x_), Inches(4.72), Inches(w_), Inches(1.88))
-                r.fill.solid(); r.fill.fore_color.rgb = rgb(col); r.line.fill.background(); r.shadow.inherit = False
-            text(slide, 1.0, 4.82, 11.4, 0.3, [w["head"]], size=15, color=INK, bold=True, after=0)
-            text(slide, 1.0, 5.13, 11.4, 0.55, [f"{j + 1}. {x}" for j, x in enumerate(w["items"])], size=13.5, color=BODY, after=2)
-            fm = text(slide, 1.0, 5.72, 11.4, 0.38, [w["formula"]], size=18, color=ACCENT, after=0)
-            for run in fm.text_frame.paragraphs[0].runs:
-                run.font.name = "Cambria Math"
-            text(slide, 1.0, 6.15, 11.4, 0.3, [w["end"]], size=13.5, color=INK, bold=True, after=0)
+                    r.font.size = Pt(15 if r_ == 0 else 17)
+                    r.font.bold = r_ == 0 or c_ in (0, 3)
+                    r.font.color.rgb = rgb(INK if r_ == 0 else ACCENT if hi else INK if c_ in (0, 3) else BODY)
+            text(slide, 0.75, 6.18, 11.83, 0.3, [s["footnote"]], size=12, color="666666", after=0)
         elif kind == "fig" and wide(s):
             half = (len(s["bullets"]) + 1) // 2
             fh = 3.0 if half <= 2 else 2.6

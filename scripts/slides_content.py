@@ -99,27 +99,20 @@ IF ASKED what clustering is: two of your friends also know each other; Kalpit me
             '**α (alpha):** decides how far the long-range link usually reaches. Small α: it can go far. Large α: it stays close.',
         ],
         table={
-            'head': ['α', 'Long-range link goes', 'Near · medium · far¹', 'Greedy routing', 'Result'],
+            'head': ['α', 'Near · medium · far links¹', 'Greedy routing', 'Result'],
             'rows': [
-                ['α = 0', 'anywhere, every node equally likely', '≈0% · 2% · 98%', 'big jumps, but cannot aim near the target', 'slow'],
-                ['α = 2', 'balanced over all distances', '41% · 32% · 27%', 'always a link of about the right size: halves the distance', 'fast: O(log² n)'],
-                ['α = 4', 'almost always next door', '99.6% · 0.4% · 0%', 'no shortcuts: crawls along the grid', 'slow'],
+                ['α = 0', '≈0% · 2% · 98%', 'big jumps, but cannot aim near the target', 'slow'],
+                ['α = 2', '41% · 32% · 27%', 'always a link of about the right size: halves the distance', 'fast: O(log² n)'],
+                ['α = 4', '99.6% · 0.4% · 0%', 'no shortcuts: crawls along the grid', 'slow'],
             ],
             'hi': [1],
         },
         footnote='¹ Share of long-range links 1–10, 11–100 and 101–1,000 steps long, on a 1,001 × 1,001 grid.',
-        why={
-            'head': 'Why α = 2? Two things balance:',
-            'items': ['Each node at distance d is chosen with chance ∝ d^−α: far nodes are less likely.',
-                      'On a 2-D grid the number of nodes at distance d grows with d (about 4d): there are more far nodes.'],
-            'formula': 'P(link length = d)  ∝  4d · d^−α  =  4/d    (for α = 2)',
-            'end': 'So links 10–20, 100–200 and 1,000–2,000 steps long are equally likely: the best α equals the dimension of the grid.',
-        },
         notes="""[notebook section 2; Kleinberg 2000; Easley & Kleinberg ch. 20]
 SAY: Kleinberg's model is a grid. Each node knows its four neighbours and has one long-range link. A message must reach one target, and each node only knows its own contacts. Greedy routing: pass the message to the contact closest to the target.
 SAY: Alpha decides how long the long links are: the chance of a link to a node at distance d goes like d to the minus alpha.
 SAY: The table. Alpha 0: links go anywhere, 98% of them far. Big jumps, but you cannot aim near the target. Slow. Alpha 4: almost every link goes next door. No shortcuts, so the message crawls. Slow. Alpha 2: near, medium and far links are about equally common, so there is always a link of about the right size to halve the distance. Fast: about log squared n steps.
-SAY: Why exactly 2? Two things balance. Each far node is less likely, d to the minus alpha. But in two dimensions there are more nodes far away, about 4d at distance d. Multiply them: 4d times d to the minus 2 is 4 over d, and that gives every distance band the same share. So the best alpha equals the dimension of the grid.
+IF ASKED why exactly 2: two things balance. Each far node is less likely, d to the minus alpha. But in two dimensions there are more nodes far away, about 4d at distance d. Multiply them: 4d times d to the minus 2 is 4 over d, and that gives every distance band the same share. So the best alpha equals the dimension of the grid.
 IF ASKED why log squared n: about log n halvings of the distance, and each halving needs about log n steps to find a link of the right size.
 IF ASKED whether we tested it: yes, we simulated grids up to 30,001 × 30,001 (900 million nodes; each long link is drawn only when the message arrives there). Largest grid: 176 steps at alpha 2, against 988 at alpha 0 and 13,895 at alpha 4. On smaller grids the best alpha is a bit below 2 (1.25 to 1.75) and moves towards 2 as the grid grows.
 IF ASKED where the percentages come from: the share of long-range links of each length on a 1,001 × 1,001 grid, computed from the formula.""",
