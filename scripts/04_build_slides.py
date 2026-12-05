@@ -437,7 +437,7 @@ function key(k) {
   else if (k === "Home") show(0);
   else if (k === "End") show(slides.length - 1);
   else if (k === "d" || k === "D") openLive();
-  else if (k === "n" || k === "N") { notes.classList.toggle("on"); renderNotes(); }
+  else if ((k === "n" || k === "N") && META.some((m) => m.notes)) { notes.classList.toggle("on"); renderNotes(); }   // no notes: N does nothing
   else if (k === "f" || k === "F") fullscreen();
   else if (k === "Escape") notes.classList.remove("on");
 }
@@ -582,7 +582,7 @@ def build_pptx(path: Path) -> None:
     for n, s in enumerate(SLIDES, 1):
         slide = prs.slides.add_slide(blank)
         kind = s["kind"]
-        if s.get("notes") or s.get("demo"):
+        if s.get("notes"):                  # a deck built without notes gets no notes pages
             demo = f"DEMO (press D in slides.html): {s['demo'].get('do') or s['demo']['label']}\n\n" if s.get("demo") else ""
             slide.notes_slide.notes_text_frame.text = demo + s.get("notes", "").strip()
 
