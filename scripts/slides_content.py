@@ -144,11 +144,31 @@ That ends my part. Kalpit now analyses the Wikipedia network itself.""",
                  "Random baseline: the same 4,604 nodes and 119,772 directed edges (mean in- and out-degree 26.01), but edges placed at random. Wikipedia's links are written by editors and carry meaning."],
         conclusion='Wikipedia exhibits a heavy-tailed, hub-dominated structure, where a small fraction of articles receive a disproportionately large share of hyperlinks.',
         notes="""[scripts/05_network_structure.py, scripts/07_slide6_figures.py]
-SAY: The question on this slide: are Wikipedia's links spread evenly, or concentrated on a few articles? To answer it we compare Wikipedia with a random graph that has exactly the same 4,604 nodes and 119,772 links, so the same mean degree, 26.01, but with the links placed at random.
-SAY: The plots show, for each k, the fraction of articles with at least k links. Both axes are logarithmic, so each step is ten times the previous one. Grey, the random graph: it drops off a cliff just after the mean, because every article has about 26 links. Blue, Wikipedia: it keeps going for two more orders of magnitude. That long tail is the highly connected hubs. United States alone has 1,551 incoming links.
-SAY: The small diagram on the left is only an illustration, not our data: a hub-dominated network next to a random one with the same number of nodes and links.
-SAY: The numbers: the median article has only 8 incoming and 19 outgoing links, far below the mean, because a few hubs pull the mean up. The top 1% of articles, 46 of them, receive about 19% of all incoming links. And 474 articles have no incoming link at all, so nobody can reach them by clicking.
-SAY: So Wikipedia is heavy-tailed and hub-dominated. Next: what this means for path lengths, the small-world structure.
+
+Now that we have seen the motivation behind the project, I will explain the structure of the Wikipedia network and how that structure influences navigation.
+
+We first analysed the degree distribution of the network.
+
+Since Wikipedia is represented as a directed graph, each article has an in-degree and an out-degree. In-degree is the number of hyperlinks pointing towards an article, whereas out-degree is the number of hyperlinks present on that article.
+
+Our network contains 4,604 articles and 119,772 directed links, giving an average degree of approximately 26 in each direction.
+
+However, the median in-degree is only 8 and the median out-degree is 19. This difference between the mean and median indicates that a few highly connected articles are pulling the average upwards.
+
+To understand this distribution, we plotted the CCDF, or Complementary Cumulative Distribution Function, which tells us the fraction of articles having at least a particular number of links.
+
+We chose CCDF with logarithmic axes because it makes highly skewed distributions and rare, highly connected articles easier to visualise.
+
+For comparison, we generated a random graph with exactly the same number of nodes and edges, but with hyperlinks placed randomly.
+
+The random graph has degrees concentrated around the average, whereas Wikipedia exhibits a heavy-tailed distribution, meaning that most articles have relatively few connections, while a small number have exceptionally many.
+
+The top 1% of articles receive approximately 19% of all incoming links. United States alone receives 1,551 incoming links.
+
+We also found that 474 articles have no incoming links, making them unreachable from other articles.
+
+These highly connected articles are called hubs, and they are important because they can provide shortcuts between different topics.
+
 IF ASKED if it is a power law: it is heavy-tailed and roughly straight on log-log axes, but we did not fit or test a power law, and with 4,604 nodes we would not claim one.
 IF ASKED why the median is so far below the mean: a few articles with hundreds of links raise the mean; the typical article is small.""",
     ),
@@ -175,12 +195,47 @@ IF ASKED why the median is so far below the mean: a few articles with hundreds o
         conclusion2='This motivates intelligent navigation using network structure and semantic information.',
         demo={'label': 'Shortest path against a random walk', 'scene': {'tab': 'race', 's': 'Brain', 't': 'Telephone', 'ov': 0, 'show': 'sp,rw'}, 'do': 'Point at the shortest path (3 clicks) and the random walk (not reached in 100 clicks).'},
         notes="""[scripts/05_network_structure.py, scripts/08_slide7_figures.py; notebook section 5a]
-SAY: The question here: do short paths exist in Wikipedia, and are they easy to find? A small world, in the sense of Watts and Strogatz, has two properties at once: paths about as short as in a random graph, and much higher clustering.
-SAY: The picture on the left is only an illustration: groups of articles on one topic are densely linked among themselves, which is high clustering, and a few links between topics act as shortcuts, which keeps paths short.
-SAY: The table compares Wikipedia with a random graph that has the same 4,604 nodes and 119,772 links. Mean shortest path, over pairs that can reach each other: 3.20 clicks against 2.88, nearly as short. Clustering: 0.274 against 0.0114, about 24 times higher. Those two highlighted rows together are the small-world signature. The diameter, the longest finite shortest path, is 9 against 4, and 88% of the articles form one strongly connected component in which every article can reach every other.
-SAY: But can paths be found without the map? A random walk, clicking a random link each time, reaches the target within 100 clicks for only 2.2% of 3,000 reachable pairs; 97.8% fail. The 3.2 is the average shortest path, not the length of a random walk.
-SAY: So short paths exist, but discovering them is difficult. That is why the next parts use network structure and meaning to navigate.
-DO (press D): Brain to Telephone. The shortest path is 3 clicks, through Algorithm. The random walk wanders and does not arrive in 100 clicks.
+
+Next, we investigated whether Wikipedia exhibits small-world properties.
+
+A small-world network has two important characteristics: short average distances between nodes and high local clustering.
+
+To investigate this, we compared Wikipedia with a random graph containing exactly the same number of nodes and edges.
+
+The first metric is mean shortest-path length, which represents the average minimum number of clicks required to reach one article from another, considering only reachable pairs.
+
+In Wikipedia, this is 3.2 clicks, compared with 2.9 in the random graph.
+
+We also measured diameter, which represents the longest shortest path among reachable pairs. Wikipedia has a diameter of 9, compared with 4 for the random graph.
+
+The next metric is the clustering coefficient, which measures how interconnected the neighbours of an article are.
+
+For example, if Cricket is connected to IPL, Batsman and World Cup, clustering measures whether these neighbouring articles are also connected to one another.
+
+We calculate clustering on the undirected version of the graph because we are interested in local interconnectedness, regardless of hyperlink direction.
+
+The clustering coefficient of Wikipedia is 0.274, compared with 0.0114 for the random graph, making it approximately 24 times higher.
+
+This combination of short paths and high clustering indicates small-world structure.
+
+We also identified a strongly connected component containing approximately 88% of all articles. A strongly connected component is a group of articles where every article can reach every other article by following directed hyperlinks.
+
+However, an interesting question is whether these short paths are actually easy to find.
+
+To investigate this, we used a random walk, which simply selects an outgoing hyperlink at random without considering the meaning or location of the target.
+
+Even though short paths exist, our random walk reaches the target within 100 clicks for only 2.2% of the 3,000 reachable random pairs.
+
+DO: Open demo using D.
+
+For example, when navigating from Brain to Telephone, the shortest path requires only three clicks, through Algorithm and Computer.
+
+In contrast, the random walk fails even after 100 clicks.
+
+This demonstrates the difference between the existence of short paths and our ability to discover them.
+
+DO: Close demo using Esc.
+
 IF ASKED why clustering is computed on the undirected graph: the usual clustering coefficient is defined for undirected graphs; we ignore link direction for it, but use directed links for all paths.
 IF ASKED if every pair is 3 clicks apart: no. 3.2 is the average over the 87.7% of ordered pairs that are connected; the longest finite shortest path is 9, and 12% of pairs have no path at all.
 IF ASKED which category is hardest to reach: IT and Science targets need about 3.5 clicks on average, countries only 2.5.""",
@@ -203,13 +258,39 @@ IF ASKED which category is hardest to reach: IT and Science targets need about 3
         conclusion='Human navigation reflects both network centrality and semantic understanding.',
         conclusion2='This motivates combining semantic similarity with hub awareness in our navigation algorithms.',
         notes="""[notebook section 7; results/hubs.csv; scripts/09_slide8_figures.py]
-SAY: The question: do people pass through the same hub articles that shortest paths use, or do they prefer articles whose meaning helps them?
-SAY: Two measures, shown with the small example: observed traffic is the share of completed human games that pass through an article. Expected traffic is the share of the same games that would pass through it if every player had taken a shortest path, chosen uniformly among the shortest ones. In the example the person goes through a broad concept, the shortest path through a shortcut article.
-SAY: In the scatter plot each dot is one article: across is expected traffic, up is observed human traffic, both on log scales. On the dashed line people use an article exactly as often as shortest paths would. Above it, people over-use it; below it, they under-use it.
-SAY: United States: 16.8% of human games against 9.2% expected, so people use it about 1.8 times as often as expected.
-SAY: Over all articles, human traffic ranks articles much like the centrality measures do: Spearman correlation 0.86 with PageRank and with expected traffic, 0.85 with in-degree, 0.82 with betweenness, and only 0.52 with out-degree. A higher value means the rankings agree more; it is agreement, not a prediction or a cause.
-SAY: Where they differ: people over-use broad concepts such as Animal, Plant and North America, and under-use Argentina and the century pages, which have many links but whose topic does not point to the target. People choose by meaning; shortest paths only count clicks.
-SAY: So human navigation reflects both network centrality and semantic understanding, which is why our text plus hubs navigator combines the two. Next: what happens when the hubs are removed.
+
+We then investigated whether humans actually use these central articles during navigation.
+
+Centrality measures the importance of a node within a network. However, importance can be measured in different ways.
+
+In-degree measures how many articles link to a particular article.
+
+Betweenness centrality measures how frequently an article lies on the shortest paths between other articles, indicating its importance as an intermediate bridge.
+
+PageRank measures the importance of an article by considering not only the number of incoming links but also the importance of the articles providing those links.
+
+We compared these centrality measures with actual human traffic, which represents the number of completed Wikispeedia games that pass through an article, excluding the starting and target articles.
+
+However, traditional betweenness treats all source-target pairs equally, whereas players encounter some pairs much more frequently than others.
+
+To address this, we introduced expected traffic, which measures how much traffic an article would receive if players played the same games but followed shortest paths, accounting for all equally short routes.
+
+In this scatter plot, each dot represents an article. The horizontal axis represents expected traffic, while the vertical axis represents actual human traffic.
+
+The diagonal represents equal observed and expected traffic. Articles above the diagonal are used more frequently by humans than shortest paths would predict, whereas articles below it are used less frequently.
+
+For example, United States appears in 16.8% of completed games, compared with an expected 9.2%.
+
+To measure the relationship between centrality and human traffic, we used Spearman rank correlation.
+
+We chose Spearman instead of Pearson because our distributions are highly skewed, with a few extremely popular hubs. Spearman compares the rankings of articles rather than requiring a linear relationship between their numerical values.
+
+We obtained a Spearman correlation of approximately 0.86 for both PageRank and expected traffic, indicating strong agreement between the rankings.
+
+However, humans particularly favour broad concepts such as Animal and Plant, whereas shortest paths sometimes use less intuitive articles, such as Argentina or century pages.
+
+This suggests that humans navigate using both network structure and semantic understanding, while shortest-path algorithms only minimise the number of clicks.
+
 IF ASKED why not plain betweenness: it counts all pairs, but people played particular pairs, some over 1,000 times; expected traffic counts only the games that were played.
 IF ASKED if people always prefer hubs: no. These are totals over completed games; individual players differ, and some hubs, such as Argentina, are used less than expected.
 IF ASKED why the scatter has fewer dots than articles: on log scales only articles with some traffic in both measures can be drawn (3,289 of 4,604).""",
@@ -230,15 +311,57 @@ IF ASKED why the scatter has fewer dots than articles: on log scales only articl
                ('0.24', 'NMI', "weak agreement with Wikipedia's categories")],
         right_takeaway='Hyperlinks group articles by regions and themes, not just subject categories.',
         notes="""[scripts/05_network_structure.py, results/robustness.csv, results/network_structure.json, scripts/10_slide10_figures.py]
-SAY (60-90 s): Two questions about the structure. First, robustness: what happens if articles disappear? We remove articles in two ways. Random removal deletes articles chosen at random. Targeted removal deletes the best-connected articles first. Left plot: the share of pairs that can still reach each other. Right plot: the average number of clicks between pairs that are still connected. Random removal barely matters: after removing 5%, paths are still 3.2 clicks. Targeted removal hurts: 3.9 clicks after 5%, 5.5 after 20%, and connected pairs fall from 88% to 72%. So the hubs are the shortcuts. Second, communities: Louvain finds 21 groups of densely linked articles, with modularity 0.37. Each group forms around a hub such as United States, India or Earth, and the groups agree only weakly with Wikipedia's own categories, NMI 0.24. Hyperlinks group articles by regions and themes, not just by subject. That ends my part; Pushkar now shows how our navigators use this network.
 
-RANDOM vs TARGETED REMOVAL: random removal models chance failures: every article is equally likely to go. Targeted removal models an attack on the most important articles: we sort articles by total degree once, at the start, and remove them in that order (the order is not recomputed after each removal). Random removal uses one random order (seed 0).
-WHY TOTAL DEGREE (in + out): an article matters for paths in both directions, as a place many paths go into (in-degree) and as a place with many ways out (out-degree). Total degree is the standard, simple choice for a targeted attack (Albert, Jeong and Barabasi, 2000). Betweenness would be another choice; it is slower and gives a similar ordering for the top hubs.
+Finally, we investigated how important these hubs are for maintaining the network.
+
+Robustness refers to the ability of a network to maintain its connectivity and functionality when some of its nodes are removed.
+
+We performed two experiments: random article removal and targeted article removal.
+
+In targeted removal, we rank articles according to their total degree, which is the sum of their incoming and outgoing links, and remove the most connected articles first.
+
+In the left graph, we measure connectivity, which represents the percentage of remaining article pairs between which a directed path still exists.
+
+In the right graph, we measure the average shortest-path length among those reachable pairs.
+
+Random removal of articles has very little effect on the average shortest-path length.
+
+However, removing the most connected 5% increases it from 3.2 to 3.9 clicks, and removing 20% increases it to 5.5 clicks.
+
+At 20% targeted removal, connectivity also decreases from approximately 88% to 72%.
+
+This happens because removing hubs eliminates important shortcuts, forcing players to take longer alternative routes or making some destinations completely unreachable.
+
+Therefore, the network is relatively robust against random failures but vulnerable to targeted removal of hubs.
+
+Next, we investigated community structure. A community is a group of articles that have relatively dense connections within the group and fewer connections with other groups.
+
+To identify these communities, we used the Louvain algorithm.
+
+Louvain initially treats every article as a separate community. It then moves articles into neighbouring communities whenever doing so improves a metric called modularity. It compresses the resulting communities and repeats this process until there is no significant improvement.
+
+We chose Louvain because it directly uses graph connectivity and does not require us to specify the number of communities beforehand.
+
+Modularity measures how much more connected articles are within their communities compared with what we would expect under a degree-based random model.
+
+Using Louvain, we identified 21 communities with a modularity of 0.37, indicating meaningful community structure.
+
+Finally, we wanted to determine whether these naturally discovered communities match Wikipedia's existing subject categories.
+
+For this, we used NMI, or Normalized Mutual Information, which measures agreement between two different groupings independently of their category names. Its value ranges from zero, indicating no shared information, to one, indicating identical partitions.
+
+We obtained an NMI of 0.24, indicating relatively weak agreement.
+
+For example, Wikipedia might classify India under Geography, Gandhi under People and Indian independence under History. However, Louvain could group these articles together because they are closely connected through hyperlinks.
+
+This suggests that hyperlinks organise knowledge around regions and themes rather than strictly following predefined subject categories.
+
+Together, these structural observations motivated the design of our intelligent navigators, which Pushkar will explain next.
+
 HOW TO READ THE PLOTS: x-axis = percentage of articles removed (0, 1, 2, 5, 10, 20%). Left y-axis = share of ordered pairs of the remaining articles that are still connected by a directed path (87.7% before any removal). Right y-axis = mean shortest path, in clicks, over the remaining pairs that are still connected. Red = hubs first, grey = random. The steeper the red line compared with grey, the more the network depends on its hubs.
 LOUVAIN, HOW IT WORKS: start with every article in its own group. Move each article to the neighbouring group that most increases modularity, until no move helps. Then merge each group into a single node and repeat on the smaller network. Stop when nothing improves. We ran the networkx implementation on the undirected version of the graph, default resolution, seed 0.
 WHY LOUVAIN: it is fast enough for 120,000 links, it optimises a clear quantity (modularity) that we can report, and it does not need the number of communities in advance. Girvan-Newman recomputes betweenness after every edge removal and is far too slow here. Spectral clustering needs the number of clusters chosen in advance. Label propagation is fast but unstable and optimises no explicit objective. Infomap, which follows the flow of random walks, would be a natural comparison and is future work.
 MODULARITY: the fraction of links that fall inside communities minus the fraction expected if links were placed at random while keeping every article's degree. 0 means no community structure; values above about 0.3 are usually taken as clear structure (Newman and Girvan). Ours is 0.37.
-NMI (normalised mutual information): how much knowing an article's community tells you about its Wikipedia category, scaled from 0 (independent) to 1 (identical groupings). We compared the 21 communities with each article's first-listed top-level category (16 labels, including Uncategorised). 0.24 = weak agreement.
 WHY NMI, NOT ACCURACY OR ARI: accuracy needs each community to correspond to one category, but community numbers are arbitrary labels and there are 21 communities against 16 categories, so there is no one-to-one matching. NMI compares two groupings without any matching and works with different numbers of groups; it is the usual measure in community detection. ARI (adjusted Rand index) would also be valid; we did not compute it.
 LIMITATIONS: Louvain is randomised, and we report one run (seed 0); modularity has a resolution limit, so very small communities can be merged into bigger ones; communities are computed on the undirected graph, so link direction is ignored; we named each community after its best-linked article; NMI uses only the first-listed category of each article; robustness uses a fixed removal order and one random draw, and measures structure, not navigation success.
 VIVA QUESTIONS: Why does path length grow when hubs go? Because many shortest paths run through hubs; without them paths must go the long way round. Would adaptive removal (recomputing degrees after each step) be worse? Yes, usually even more damaging. Is 0.37 high? It is above the usual 0.3 rule of thumb; we did not compare with a random graph. Does low NMI mean the categories are wrong? No; links and categories capture different things: links follow what articles are about together, categories follow the editors' subject taxonomy.""",
@@ -250,10 +373,24 @@ VIVA QUESTIONS: Why does path length grow when hubs go? Because many shortest pa
         bullets=['Greedy navigator: follow the unvisited link closest to the target; step back at a dead end.', 'Text + hubs (our variant): adds a bonus for pages with many out-links.', 'Baselines: random walk; reference: shortest path.'],
         table={'head': ['Closeness measure', 'Definition'], 'rows': [['Text', 'cosine similarity of sentence embeddings of the two articles'], ['Links', 'cosine similarity of node2vec embeddings of the link graph'], ['Category', 'distance between the articles in the category tree']]},
         notes="""[notebook sections 3 and 4]
-SAY: A navigator standing on a page sees only that page's links, and must decide which one is closest to the target. We tried three ways to judge closeness. Text: similarity of the article texts, from a sentence-transformers model. Links: node2vec embeddings of the graph; this one has seen the whole graph, so it is only a reference. Category: distance in Wikipedia's category tree.
-SAY: An embedding turns each article into a list of numbers (384 for text), so that similar articles get similar lists; closeness is the cosine similarity of the two lists.
-SAY: The greedy navigator clicks the unvisited link closest to the target. It remembers where it has been, so it never goes round in circles. At a dead end it clicks back, which costs a click, as for a person. It gives up after 100 clicks.
-SAY: Text plus hubs is our own: following Kalpit's hub result, it adds a bonus for pages with many links.""",
+
+Good morning everyone.
+
+Now I will explain the navigation method used in our project.
+
+The main objective of our project is to navigate from one Wikipedia article to another using hyperlinks, without directly searching for the target article.
+
+For this, we tested three approaches.
+
+First is Text Similarity. Here, we use Sentence Transformers to convert article text into numbers called embeddings. These embeddings help us understand how similar two articles are in meaning. We use cosine similarity to compare them.
+
+Second is Link Similarity, where we use Node2Vec. It creates numerical representations based on how articles are connected in the network.
+
+Third is Category Similarity, where we calculate how close two articles are in Wikipedia's category structure.
+
+Based on these approaches, we developed a Greedy Navigator. It selects the linked article that appears closest to our target. If it gets stuck, it goes back and tries another route.
+
+We also introduced Text plus Hubs, which gives an additional bonus to articles having more outgoing links.""",
     ),
     dict(
         who='Pushkar',
@@ -262,9 +399,21 @@ SAY: Text plus hubs is our own: following Kalpit's hub result, it adds a bonus f
         bullets=['Greedy-text has a median of 6 clicks but a long tail of slow routes.', 'The hub bonus reduces the mean from 10.7 to 9.1 clicks.', 'node2vec is trained on the whole graph and serves only as a reference.'],
         table={'head': ['Method (3,000 random pairs)', 'Reached', 'Mean clicks'], 'rows': [['Shortest path', '100%', '3.2'], ['Greedy: text', '93.6%', '10.7'], ['Greedy: text + hubs', '94.6%', '9.1'], ['Greedy: links (node2vec)', '96.7%', '7.0'], ['Random walk', '2.2%', '49.6']], 'num': True},
         notes="""[notebook sections 5a and 4]
-SAY: 3,000 random pairs. The shortest path needs 3.2 clicks, but it needs the whole map. The random walk reaches only 2%.
-SAY: Greedy on text reaches 94% of pairs. Usually about 6 clicks (the median), but some routes wander, which pulls the average up to 10.7.
-SAY: Adding the hub bonus brings it down to 9.1 clicks. We chose the size of the bonus on 2,000 separate practice pairs, so the test is fair.
+
+Now coming to our results.
+
+We tested our methods on 3,000 randomly selected start and target pairs.
+
+Our basic Greedy Text method achieved a 93.6 percent success rate, with an average of 10.7 clicks.
+
+After adding the hub bonus, the success rate increased to 94.6 percent, and the average clicks decreased to 9.1.
+
+Node2Vec performed even better, with an average of 7 clicks.
+
+On the other hand, Random Walk performed very poorly, reaching only 2.2 percent of targets.
+
+This shows that intelligent navigation is much better than randomly clicking links.
+
 IF ASKED why some routes are slow: the navigator wanders among articles that look related but are not near in the graph; on slow routes only about a fifth of the pages are within two clicks of the target.
 IF ASKED for the bonus: beta x gamma^step x log(1 + links on the page), scaled to 0 to beta; best beta 0.4, gamma 1.""",
     ),
@@ -277,8 +426,21 @@ IF ASKED for the bonus: beta x gamma^step x log(1 + links on the page), scaled t
         fig_alt='Success rate and mean clicks of each navigator and of people',
         demo={'label': 'Race: people against the navigators', 'scene': {'tab': 'race', 's': 'Brain', 't': 'Telephone', 'ov': 0, 'show': 'sp,human,text,hub', 'race': 1}, 'do': 'The race starts by itself. Then type two topics from the audience, press Enter, then Space.'},
         notes="""[notebook section 5b]
-SAY: Now the 28,706 pairs that people finished. People need 5.3 clicks on average, greedy-text 6.7, and our text plus hubs navigator 5.6, close to people. Greedy-text beats the typical player on 43% of pairs, ties on 22%, loses on 35%.
+
+Next, we compared our methods with actual human players.
+
+We used 28,706 pairs that humans had successfully completed.
+
+Humans took an average of 5.3 clicks, while our Greedy Text method took 6.7 clicks.
+
+Our improved Text plus Hubs method took only 5.6 clicks.
+
+So, our improved method comes quite close to human performance.
+
+In our Brain to Telephone demonstration, humans completed the route in 4 clicks, Text plus Hubs took 5 clicks, and Greedy Text took 7 clicks.
+
 DO (press D): Brain to Telephone. The race starts by itself: each route moves one click at a time. People finish first in 4 clicks, text plus hubs second in 5, greedy-text third in 7. Then take two topics from the audience: type them, Enter, Space.
+
 IF ASKED if it is fair: not fully. People read the page and know the world; the navigator only has a summary (embedding) of each linked article. And only finished games count for people.""",
     ),
     dict(
@@ -289,11 +451,22 @@ IF ASKED if it is fair: not fully. People read the page and know the world; the 
         fig='results/figures/14_completion.png',
         fig_alt='Human completion rate and navigator success rate by shortest-path length',
         notes="""[notebook section 11]
-SAY: Only 67% of games were finished. The further away the target, the more people give up: 92% finish when it is one click away, 17% when it is six.
-SAY: We ran greedy-text on exactly the same games. It also fails more on hard pairs, but much less: it still arrives in 66% at six clicks.
-SAY: What makes a pair hard is mostly the target's in-degree, as in Kalpit's part: abandoned games have targets with 12 incoming links (median), finished ones 28. In the worst-linked fifth of targets only 46% of games are finished, in the best-linked fifth 83%.
-SAY: Quitting is not always failing: about a fifth of abandoned games end without a single click. Still, statistics from finished games flatter people.
-That ends my part. Dilksh now presents what surprised us and our own experiment.""",
+
+Finally, we analysed completed and abandoned games.
+
+We found that only 67 percent of games were completed.
+
+We also observed that when the target was just one click away, 92 percent of games were completed. But when the target was six clicks away, only 17 percent were completed.
+
+Another important finding was that abandoned games generally had targets with fewer incoming links.
+
+The median incoming links were 12 for abandoned targets, compared with 28 for completed targets.
+
+This suggests that articles with fewer incoming links are generally harder to discover.
+
+So, to conclude, our project shows how semantic similarity and network structure can help us navigate Wikipedia more intelligently.
+
+Thank you.""",
     ),
     dict(
         who='Dilksh',
